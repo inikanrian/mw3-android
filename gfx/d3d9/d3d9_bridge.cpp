@@ -26,6 +26,7 @@ extern "C" IDirect3D9* Direct3DCreate9(UINT sdk);
 extern "C" void dxvkAndroidSetWindow(ANativeWindow* window);
 extern "C" HWND dxvkAndroidGetWindowHandle();
 extern "C" void dxvkAndroidSetRenderSize(uint32_t width,uint32_t height);
+extern "C" void tm_user32_set_screen(int w,int h);
 void setD3D9RenderSize(unsigned width,unsigned height){dxvkAndroidSetRenderSize(width,height);}
 #ifndef __ANDROID__
 extern "C" ANativeWindow* dxvkCreateTestWindow();
@@ -414,6 +415,7 @@ uint32_t dispatchGuestD3D9(uint32_t token,const uint32_t* args,uint32_t* argumen
                     if(!attempt)std::this_thread::sleep_for(std::chrono::milliseconds(100));}
             }
             deviceResetPending=status==D3DERR_DEVICELOST;
+            if(SUCCEEDED(status)&&p.BackBufferWidth>=320&&p.BackBufferHeight>=200)tm_user32_set_screen(int(p.BackBufferWidth),int(p.BackBufferHeight));
             NFS_RUNTIME_LOG(ANDROID_LOG_INFO,"D3D9","D3D9 Reset backbuffer %ux%u result=%08x",p.BackBufferWidth,p.BackBufferHeight,uint32_t(status));return status;}
         case 23:{*argumentCount=9;if(args[8])throw std::runtime_error("Shared texture handle pending");if(!args[7])return D3DERR_INVALIDCALL;
             auto original=static_cast<D3DFORMAT>(args[5]),format=nativeTextureFormat(device,original,args[4],D3DRTYPE_TEXTURE);IDirect3DTexture9* texture=nullptr;

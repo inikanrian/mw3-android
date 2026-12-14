@@ -259,15 +259,16 @@ final class Launcher {
     }
 
     static final String[] SETTING_KEYS = {
-            "lang", "res", "preset", "fps", "driver", "gyro", "gyro_sens", "gyro_invert", "touch", "log"
+            "lang", "res", "aspect", "preset", "fps", "driver", "gyro", "gyro_sens", "gyro_invert", "touch", "log"
     };
     static final int[] SETTING_LABELS = {
-            R.string.set_lang, R.string.set_res, R.string.set_preset, R.string.set_fps, R.string.set_driver,
+            R.string.set_lang, R.string.set_res, R.string.set_aspect, R.string.set_preset, R.string.set_fps, R.string.set_driver,
             R.string.set_gyro, R.string.set_gyro_sens, R.string.set_gyro_invert, R.string.set_touch, R.string.set_log
     };
     static final String[] SETTING_VALS = {
             "English|German",
-            "720p|900p|native|540p",
+            "720p|900p|1080p|native|540p",
+            "auto|4:3|16:10|16:9|stretch",
             "medium|high|low",
             "60|30",
             "auto|turnip|system|custom",
@@ -278,7 +279,7 @@ final class Launcher {
             "0|1",
     };
     static final int[] SETTING_VAL_LABELS = {
-            R.string.set_lang_vals, R.string.set_res_vals, R.string.set_preset_vals, R.string.set_fps_vals,
+            R.string.set_lang_vals, R.string.set_res_vals, R.string.set_aspect_vals, R.string.set_preset_vals, R.string.set_fps_vals,
             R.string.set_driver_vals, R.string.set_gyro_vals, R.string.set_gyro_sens_vals,
             R.string.set_gyro_invert_vals, R.string.set_touch_vals, R.string.set_log_vals
     };

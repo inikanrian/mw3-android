@@ -35,7 +35,9 @@
     <string name="set_lang">"Sprache"</string>
     <string name="set_lang_vals">"English|Deutsch"</string>
     <string name="set_res">"Auflösung"</string>
-    <string name="set_res_vals">"720p (empfohlen)|900p|Nativ|540p (Leistung)"</string>
+    <string name="set_res_vals">"720p (empfohlen)|900p|1080p|Nativ|540p (Leistung)"</string>
+    <string name="set_aspect">"Seitenverhältnis"</string>
+    <string name="set_aspect_vals">"Auto (Gerät)|4:3|16:10|16:9|Strecken"</string>
     <string name="set_preset">"Grafik-Preset"</string>
     <string name="set_preset_vals">"Mittel (empfohlen)|Hoch|Niedrig (stromsparend)"</string>
     <string name="set_fps">"Bildrate"</string>

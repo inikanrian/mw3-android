@@ -68,6 +68,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
     static native String nativeVulkanDriverSummary();
 
     private TextView status, log;
+    private FrameLayout rootFrame;
     private SurfaceView gameView;
     Surface surfaceHolderSurface() { return gameView != null ? gameView.getHolder().getSurface() : null; }
     private View overlay;
@@ -80,6 +81,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
     private static boolean started;
     private boolean surfaceReady, startPending, overlayPinned, resumed;
     private int surfaceW = 1280, surfaceH = 720;
+    private int containerW = 0, containerH = 0;
+    private int activeRenderW = 0, activeRenderH = 0;
 
     private float touchX, touchY;
     private boolean touchDown, touchUpPending;
@@ -118,6 +121,15 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         if (sensorMgr != null) gyroSensor = sensorMgr.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
 
         FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(Color.BLACK);
+        rootFrame = frame;
+        frame.addOnLayoutChangeListener((v, l, t, r, bot, ol, ot, or, ob) -> {
+            int cw = r - l, ch = bot - t;
+            if (cw > 0 && ch > 0 && (cw != containerW || ch != containerH)) {
+                containerW = cw; containerH = ch;
+                if (activeRenderW > 0 && activeRenderH > 0) applySurfaceLayout(activeRenderW, activeRenderH);
+            }
+        });
         SurfaceView sv = new SurfaceView(this);
         gameView = sv;
         sv.getHolder().addCallback(this);
@@ -160,7 +172,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
             }
             return false;
         });
-        frame.addView(sv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        frame.addView(sv, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER));
 
         touchPad = new TouchPad(this, new TouchPad.Listener() {
             @Override public void onPad(int buttons, int lt, int rt, int lx, int ly, int rx, int ry) {
@@ -170,9 +182,16 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
             }
             @Override public void onTap(float nx, float ny) {
                 if (!started) return;
+                float gx = nx, gy = ny;
+                if (gameView != null && touchPad.getWidth() > 0 && touchPad.getHeight() > 0
+                        && gameView.getWidth() > 0 && gameView.getHeight() > 0) {
+                    float px = nx * touchPad.getWidth(), py = ny * touchPad.getHeight();
+                    gx = Math.max(0f, Math.min(1f, (px - gameView.getLeft()) / gameView.getWidth()));
+                    gy = Math.max(0f, Math.min(1f, (py - gameView.getTop()) / gameView.getHeight()));
+                }
                 ui.removeCallbacks(touchPress); ui.removeCallbacks(touchRelease);
-                touchX = nx; touchY = ny; touchDown = false; touchUpPending = true;
-                nativeMouse(nx, ny, 0, 0);
+                touchX = gx; touchY = gy; touchDown = false; touchUpPending = true;
+                nativeMouse(gx, gy, 0, 0);
                 ui.postDelayed(touchPress, 90);
             }
         });
@@ -638,17 +657,52 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
 
     private int[] targetResolution() {
         String r = Launcher.get(prefs, "res");
-        /* Snap to standard 16:9 D3D9 modes accepted by Frostbite's EnumAdapterModes so the game
-         * never falls back to 1024x768 (4:3 letterbox) and touch-to-mouse stays 1:1 exact. */
-        if ("native".equals(r)) {
-            int w = Math.max(surfaceW, surfaceH), h = Math.min(surfaceW, surfaceH);
-            if (w >= 1920 && h >= 1080) return new int[] { 1920, 1080 };
-            if (w >= 1600 && h >= 900) return new int[] { 1600, 900 };
-            return new int[] { 1280, 720 };
+        String asp = Launcher.get(prefs, "aspect");
+        int baseW = containerW > 0 ? containerW : surfaceW;
+        int baseH = containerH > 0 ? containerH : surfaceH;
+        int dispW = Math.max(baseW, baseH), dispH = Math.min(baseW, baseH);
+        if (dispW <= 0 || dispH <= 0) { dispW = 1280; dispH = 720; }
+        double targetAspect;
+        if ("4:3".equals(asp)) targetAspect = 4.0 / 3.0;
+        else if ("16:10".equals(asp)) targetAspect = 16.0 / 10.0;
+        else if ("16:9".equals(asp)) targetAspect = 16.0 / 9.0;
+        else targetAspect = (double) dispW / (double) dispH;
+        int th;
+        if ("native".equals(r)) th = dispH;
+        else if ("1080p".equals(r)) th = 1080;
+        else if ("900p".equals(r)) th = 900;
+        else if ("540p".equals(r)) th = 540;
+        else th = 720;
+        int tw = Math.max(320, ((int) Math.round(th * targetAspect)) & ~1);
+        th = Math.max(240, th & ~1);
+        return new int[] { tw, th };
+    }
+
+    private void applySurfaceLayout(int rw, int rh) {
+        if (gameView == null || rw <= 0 || rh <= 0) return;
+        activeRenderW = rw; activeRenderH = rh;
+        String asp = Launcher.get(prefs, "aspect");
+        int cw = containerW > 0 ? containerW : (rootFrame != null ? rootFrame.getWidth() : 0);
+        int ch = containerH > 0 ? containerH : (rootFrame != null ? rootFrame.getHeight() : 0);
+        FrameLayout.LayoutParams lp;
+        if ("stretch".equals(asp) || cw <= 0 || ch <= 0) {
+            lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT, Gravity.CENTER);
+        } else {
+            double target = (double) rw / (double) rh;
+            double screen = (double) cw / (double) ch;
+            int vw, vh;
+            if (Math.abs(target - screen) < 0.008) {
+                vw = cw; vh = ch;
+            } else if (screen > target) {
+                vh = ch; vw = Math.max(1, (int) Math.round(ch * target));
+            } else {
+                vw = cw; vh = Math.max(1, (int) Math.round(cw / target));
+            }
+            lp = new FrameLayout.LayoutParams(vw, vh, Gravity.CENTER);
         }
-        if ("900p".equals(r)) return new int[] { 1600, 900 };
-        if ("540p".equals(r)) return new int[] { 960, 540 };
-        return new int[] { 1280, 720 };
+        gameView.setLayoutParams(lp);
+        gameView.getHolder().setFixedSize(rw, rh);
+        Log.i(TAG, "surfaceLayout render=" + rw + "x" + rh + " aspect=" + asp + " container=" + cw + "x" + ch + " view=" + lp.width + "x" + lp.height);
     }
 
     void startGame() {
@@ -674,7 +728,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         int[] res = targetResolution();
         if (!envs.contains(";TM_RENDER_SIZE=")) {
             nativeSetEnv("TM_RENDER_SIZE", res[0] + "x" + res[1]);
+        } else {
+            String spec = envs.substring(envs.indexOf(";TM_RENDER_SIZE=") + 16);
+            int semi = spec.indexOf(';'); if (semi >= 0) spec = spec.substring(0, semi);
+            String[] p = spec.split("x");
+            if (p.length == 2) try { res = new int[] { Integer.parseInt(p[0]), Integer.parseInt(p[1]) }; } catch (Exception ignored) { }
         }
+        applySurfaceLayout(res[0], res[1]);
 
         File user = userDir();
         File temp = new File(getCacheDir(), "temp");
@@ -751,7 +811,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
                 + "App: " + ver + " (versionCode=" + code + ", mode=" + (nativeIsLazyJit() ? "Lazy JIT" : "AOT + Lazy JIT") + ")\n"
                 + "Device: " + android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL
                 + " (Android " + android.os.Build.VERSION.RELEASE + ", SDK " + android.os.Build.VERSION.SDK_INT + ", ABI " + abi + ")\n"
-                + "Settings: res=" + Launcher.get(prefs, "res") + " | preset=" + Launcher.get(prefs, "preset")
+                + "Settings: res=" + Launcher.get(prefs, "res") + " | aspect=" + Launcher.get(prefs, "aspect") + " | preset=" + Launcher.get(prefs, "preset")
                 + " | fps=" + Launcher.get(prefs, "fps") + " | gyro=" + Launcher.get(prefs, "gyro") + " | lang=" + Launcher.get(prefs, "lang") + "\n"
                 + "Vulkan Config: mode=" + drvMode + " | DD-Turnip=" + ddInfo + " | Custom=" + customInfo + "\n"
                 + "Vulkan Active: " + (nativeDrv != null && !nativeDrv.isEmpty() ? nativeDrv : "(not started)") + "\n"

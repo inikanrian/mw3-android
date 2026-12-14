@@ -88,6 +88,7 @@ static void *boot(void *arg) {
 
 static void rumble_init(JNIEnv *env, jclass c);
 extern void acLoadCustomVulkanDriver(const char *tempDir);
+extern void dxvkAndroidSetRenderSize(uint32_t width, uint32_t height);
 void tm_user32_set_screen(int w, int h);
 void tm_user32_set_fill(int on);
 JNIEXPORT void JNICALL Java_ch_plum_bfbc2_MainActivity_nativeStart(JNIEnv *env, jclass c, jstring exe, jstring game, jstring user, jstring temp) {
@@ -141,6 +142,7 @@ JNIEXPORT void JNICALL Java_ch_plum_bfbc2_MainActivity_nativeStart(JNIEnv *env, 
         if (rs && sscanf(rs, "%dx%d", &rw, &rh) == 2 && rw >= 320 && rh >= 200) {
             tm_user32_set_screen(rw, rh);
             tm_user32_set_fill(1);
+            dxvkAndroidSetRenderSize((uint32_t)rw, (uint32_t)rh);
         }
     }
     rumble_init(env, c);

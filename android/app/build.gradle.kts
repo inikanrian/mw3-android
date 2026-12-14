@@ -9,8 +9,8 @@ android {
         applicationId = "ch.plum.bfbc2"
         minSdk = 29
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.1.1"
         ndk { abiFilters += "arm64-v8a" }
     }
     // 16-KiB uncompressed page-aligned native libs (DD-Turnip-Emu is downloaded on-demand to

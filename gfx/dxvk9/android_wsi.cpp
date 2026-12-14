@@ -13,6 +13,8 @@ struct ANativeWindow {Display* display;Window window;uint32_t width,height;};
 #include <mutex>
 #include <atomic>
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 #include <cstdint>
 #include "src/wsi/wsi_presenter.h"
 #include "src/wsi/wsi_window.h"
@@ -115,19 +117,33 @@ bool getDesktopDisplayMode(HMONITOR handle,WsiMode* mode){return getCurrentDispl
 bool getDisplayMode(HMONITOR handle,uint32_t index,WsiMode* mode){
     if(handle!=monitor()||!mode)return false;
     std::lock_guard<std::mutex> guard(windowMutex);
-    if(!renderWidth||!renderHeight){
-        static constexpr AndroidRenderMode pcModes[]={
-            {640,480},{800,600},{960,540},{1024,768},{1280,720},
-            {1280,960},{1280,1024},{1600,900},{1600,1200},{1920,1080}
-        };
-        constexpr uint32_t kCount = static_cast<uint32_t>(sizeof(pcModes) / sizeof(pcModes[0]));
-        if(index>kCount)return false;
-        auto selected=index==kCount?AndroidRenderMode{screenWidth,screenHeight}:pcModes[index];
-        *mode={selected.width,selected.height,{60,1},32,false};return true;
+    uint32_t rw=renderWidth,rh=renderHeight;
+    if(!rw||!rh){
+        const char* rs=std::getenv("TM_RENDER_SIZE");
+        unsigned ew=0,eh=0;
+        if(rs&&std::sscanf(rs,"%ux%u",&ew,&eh)==2&&ew>=320&&eh>=200){rw=ew;rh=eh;}
     }
-    if(index>=6)return false;
-    auto sizes=androidRenderModes(screenWidth,screenHeight,renderWidth?renderWidth:screenWidth,renderHeight?renderHeight:screenHeight);
-    *mode={sizes[index].width,sizes[index].height,{60,1},32,false};return true;
+    AndroidRenderMode modes[32];
+    uint32_t count=0;
+    auto pushMode=[&](uint32_t w,uint32_t h){
+        if(w<320||h<200||count>=32)return;
+        for(uint32_t i=0;i<count;++i)if(modes[i].width==w&&modes[i].height==h)return;
+        modes[count++]={w,h};
+    };
+    /* Always expose the exact dynamically computed render size + native display size first,
+     * followed by standard 4:3, 16:10, 3:2, and 16:9 modes for full handheld compatibility. */
+    if(rw&&rh)pushMode(rw,rh);
+    pushMode(screenWidth,screenHeight);
+    static constexpr AndroidRenderMode stdModes[]={
+        /* 4:3 */   {640,480},{720,540},{800,600},{960,720},{1024,768},{1200,900},{1280,960},{1440,1080},{1600,1200},
+        /* 16:10 */ {864,540},{1152,720},{1280,800},{1440,900},{1680,1050},{1920,1200},
+        /* 3:2 */   {810,540},{1080,720},{1350,900},{1620,1080},
+        /* 16:9 */  {960,540},{1280,720},{1600,900},{1920,1080},
+    };
+    for(const auto& m:stdModes)pushMode(m.width,m.height);
+    if(index>=count)return false;
+    *mode={modes[index].width,modes[index].height,{60,1},32,false};
+    return true;
 }
 void getWindowSize(HWND window,uint32_t* width,uint32_t* height){std::lock_guard<std::mutex> guard(windowMutex);bool valid=currentWindow&&window==currentHandle;if(width)*width=valid?(bufferWidth?bufferWidth:screenWidth):0;if(height)*height=valid?(bufferHeight?bufferHeight:screenHeight):0;}
 void resizeWindow(HWND window,DxvkWindowState*,uint32_t width,uint32_t height){std::lock_guard<std::mutex> guard(windowMutex);
