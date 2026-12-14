@@ -1,0 +1,30 @@
+plugins { id("com.android.application") }
+
+android {
+    namespace = "ch.plum.bfbc2"
+    compileSdk = 35
+    ndkVersion = "27.3.13750724"
+    buildToolsVersion = "35.0.0"
+    defaultConfig {
+        applicationId = "ch.plum.bfbc2"
+        minSdk = 29
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+        ndk { abiFilters += "arm64-v8a" }
+    }
+    // 16-KiB uncompressed page-aligned native libs (DD-Turnip-Emu is downloaded on-demand to
+    // files/drivers/, never bundled inside jniLibs/).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+    buildTypes {
+        getByName("debug") { isDebuggable = true }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
