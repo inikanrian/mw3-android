@@ -167,7 +167,7 @@ static void shim_EnumProcessModules(void) {
 }
 static void shim_GetModuleFileNameExA(void) {
     uint32_t buf = ARG(2), cap = ARG(3);
-    const char *s = "C:\\BFBC2\\BFBC2Game.exe";
+    const char *s = "C:\\BFBC2\\iw5sp.exe";
     uint32_t n = (uint32_t)strlen(s);
     if (buf && cap) {
         if (n >= cap) n = cap - 1;
@@ -322,7 +322,7 @@ static void shim_BitBlt(void) { RET(1, 9); }
 static void shim_WS2_getservbyname(void) { RET(0, 2); }
 static void shim_InitCommonControls(void) { RET(0, 0); }
 
-/* ---- Extra Bink exports imported by BFBC2Game.exe ---- */
+/* ---- Extra Bink exports imported by iw5sp.exe ---- */
 static void shim__BinkGoto_12(void) { RET(0, 3); }
 static void shim__BinkOpenWaveOut_4(void) { RET(0, 1); }
 static void shim__BinkRegisterFrameBuffers_8(void) { RET(0, 2); }

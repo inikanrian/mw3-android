@@ -2026,14 +2026,14 @@ void fc2_msvcrt_register(void) {
     g_commode_va = tm_galloc(4); wr32(g_commode_va, 0);
     const char *extra_cmd = getenv("TM_CMDLINE");
     char cmd_buf[1024];
-    snprintf(cmd_buf, sizeof cmd_buf, "\"C:\\BFBC2\\BFBC2Game.exe\"%s%s",
+    snprintf(cmd_buf, sizeof cmd_buf, "\"C:\\BFBC2\\iw5sp.exe\"%s%s",
              (extra_cmd && *extra_cmd) ? " " : "", (extra_cmd && *extra_cmd) ? extra_cmd : "");
     g_acmdln_va = tm_galloc(4); wr32(g_acmdln_va, tm_gstrdup(cmd_buf));
     g_adjust_fdiv_va = tm_galloc(4); wr32(g_adjust_fdiv_va, 0);
     g_sys_nerr_va = tm_galloc(4); wr32(g_sys_nerr_va, 43);
     uint32_t huge_va = tm_galloc(8); double huge_val = HUGE_VAL; memcpy(G2H(huge_va), &huge_val, 8);
     uint32_t argc_va = tm_galloc(4); wr32(argc_va, 1);
-    uint32_t argv_arr = tm_galloc(8); wr32(argv_arr, tm_gstrdup("C:\\BFBC2\\BFBC2Game.exe")); wr32(argv_arr + 4, 0);
+    uint32_t argv_arr = tm_galloc(8); wr32(argv_arr, tm_gstrdup("C:\\BFBC2\\iw5sp.exe")); wr32(argv_arr + 4, 0);
     uint32_t argv_va = tm_galloc(4); wr32(argv_va, argv_arr);
     uint32_t mb_cur_max_va = tm_galloc(4); wr32(mb_cur_max_va, 1);
     uint32_t tz_va = tm_galloc(4); wr32(tz_va, 0);

@@ -37,7 +37,7 @@ int tm_tls_set(uint32_t i, uint32_t v);
 
 /* ------------------------------------------------------------ process/module */
 static uint32_t g_cmdline_a, g_cmdline_w;
-static const char *g_cmdline = "\"C:\\BFBC2\\BFBC2Game.exe\"";
+static const char *g_cmdline = "\"C:\\BFBC2\\iw5sp.exe\"";
 const char *g_win_game_dir = "C:\\BFBC2";
 
 static void ensure_cmdline(void) {
@@ -101,7 +101,7 @@ static void shim_GetModuleHandleExW(void) {
     RET(h != 0, 3);
 }
 
-static const char *exe_win_path(void) { return "C:\\BFBC2\\BFBC2Game.exe"; }
+static const char *exe_win_path(void) { return "C:\\BFBC2\\iw5sp.exe"; }
 
 static const char *mod_win_path(uint32_t h, char *tmp, size_t cap) {
     if (!h || h == g_image.image_base) return exe_win_path();
@@ -170,7 +170,7 @@ static void shim_GetProcAddress(void) {
     uint32_t r = 0;
     const char *dll = NULL;
     if (h == g_image.image_base) {
-        dll = "BFBC2Game.exe";
+        dll = "iw5sp.exe";
         r = tm_loaded_module_export(h, nm);
     } else if ((dll = tm_loaded_module_name(h)) != NULL) {
         r = tm_loaded_module_export(h, nm);
