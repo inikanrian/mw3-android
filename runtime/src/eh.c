@@ -215,12 +215,15 @@ void tm_eh_raise(uint32_t obj, uint32_t ti, uint32_t from) {
     uint32_t cta = rd32(ti + 12), ntypes = cta ? rd32(cta) : 0;
     const char *tname = ntypes ? type_name(rd32(rd32(cta + 4) + 4)) : "?";
     uint32_t teb = tm_thread_teb();
+    TM_INFO("eh raise obj=%08X ti=%08X cta=%08X ntypes=%u type=%s teb=%08X rn=%08X", obj, ti, cta, ntypes, tname, teb, teb?rd32(teb):0);
     if (!teb) return;
     for (uint32_t rn = rd32(teb); rn && rn != 0xFFFFFFFFu; rn = rd32(rn)) {
         uint32_t fi = thunk_funcinfo(rd32(rn + 4));
+        TM_INFO("eh frame rn=%08X handler=%08X fi=%08X state=%d", rn, rd32(rn+4), fi, (int32_t)rd32(rn+8));
         if (!fi) continue;
         int32_t st = (int32_t)rd32(rn + 8);
         uint32_t ntry = rd32(fi + 12), ptry = rd32(fi + 16);
+        TM_INFO("eh fi=%08X ntry=%u", fi, ntry);
         for (uint32_t t = 0; t < ntry; t++) {
             uint32_t e = ptry + 20 * t;
             int32_t lo = (int32_t)rd32(e), hi = (int32_t)rd32(e + 4);

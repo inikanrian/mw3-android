@@ -260,6 +260,7 @@ static void shim_RaiseException(void) {
         for (uint32_t p = 0x007E1B00; p < 0x007E1B40; p += 16)
             TM_INFO("CODE %08X: %08X %08X %08X %08X", p, rd32(p), rd32(p + 4), rd32(p + 8), rd32(p + 12));
     }
+    if (ARG(0) == 0xE06D7363u) { static int sw; if (++sw <= 20) { TM_WARN("eh swallow #%d, lanjut", sw); RET(0, 4); } }
     tm_fatal("RaiseException(code %08X flags %u nargs %u args %08X) from %08X - no handler (guest SEH)",
              ARG(0), ARG(1), ARG(2), ARG(3), g_cur_func);
 }
