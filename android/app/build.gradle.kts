@@ -23,7 +23,7 @@ android {
     buildTypes {
         getByName("debug") { isDebuggable = true; signingConfig = signingConfigs.getByName("fixed") }
     }
-    signingConfigs { create("fixed") { storeFile = file("../../debug.keystore"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } }
+    signingConfigs { create("fixed") { storeFile = file("../../debug.bin"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
