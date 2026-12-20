@@ -54,7 +54,7 @@ final class GameImporter {
             return l.equals("bfbc2game.exe") || l.equals("installationdata.xml")
                     || l.equals("dfe") || l.equals("sro") || l.endsWith(".dll") || l.endsWith(".ini");
         }
-        return l.startsWith("dist/") || l.startsWith("package/") || l.startsWith("output/");
+        return l.startsWith("main/") || l.startsWith("zone/") || l.startsWith("players/") || l.startsWith("dist/") || l.startsWith("package/") || l.startsWith("output/");
     }
 
     static File findCaseInsensitive(File parent, String name) {
@@ -73,8 +73,8 @@ final class GameImporter {
 
     static boolean installed(File dir) {
         if (!exeFile(dir).isFile()) return false;
-        return findCaseInsensitive(dir, "dist").isDirectory()
-                && findCaseInsensitive(dir, "Package").isDirectory();
+        return findCaseInsensitive(dir, "main").isDirectory()
+                && findCaseInsensitive(dir, "zone").isDirectory();
     }
 
     static long freeBytes(File dir) {
@@ -212,7 +212,7 @@ final class GameImporter {
             String first = s.contains("/") ? s.substring(0, s.indexOf('/')) : s;
             String l = first.toLowerCase(Locale.ROOT);
             if (l.equals("bfbc2game.exe") || l.equals("installationdata.xml")
-                    || l.equals("dist") || l.equals("package") || l.equals("output")
+                    || l.equals("main") || l.equals("zone") || l.equals("players") || l.equals("dist") || l.equals("package") || l.equals("output")
                     || l.equals("dfe") || l.equals("sro")) return s;
             if (!s.contains("/")) return null;
             s = s.substring(s.indexOf('/') + 1);
