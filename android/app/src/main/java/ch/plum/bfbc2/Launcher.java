@@ -24,8 +24,8 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 /**
- * Start screen for Battlefield: Bad Company 2 Android Port:
- *   - Official Plum Productions banner logo (>= 180 dp height, clickable to github.com/zwaetschge)
+ * Start screen for Call of Duty: Modern Warfare 3 Android Port:
+ *   - Official inikanrian banner logo (>= 180 dp height, clickable to github.com/inikanrian/mw3-android)
  *   - Folder / ZIP / SD import, Resolution / Preset / FPS / Gyro Aiming / Touch / Log settings
  *   - On-Demand Droid-Deck/Drivers (DD-Turnip-Emu) 1-tap downloader + Custom Vulkan driver import
  *   - Clear Cache + 1-Tap Copy Log + Export Log for GitHub (EN + DE localized)
@@ -73,14 +73,14 @@ final class Launcher {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setPadding(dp(44), dp(24), dp(44), dp(24));
 
-        // Left column: Title + official Plum Productions banner logo (>= 180 dp height for crisp URL readability)
+        // Left column: Title + official inikanrian banner logo (>= 180 dp height for crisp URL readability)
         LinearLayout left = new LinearLayout(a);
         left.setOrientation(LinearLayout.VERTICAL);
         left.setGravity(Gravity.CENTER_VERTICAL);
-        TextView t1 = text("BATTLEFIELD", 36, TEXT, true);
+        TextView t1 = text("CALL OF DUTY", 36, TEXT, true);
         t1.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
         t1.setLetterSpacing(0.05f);
-        TextView t2 = text("BAD COMPANY 2", 34, ACCENT, true);
+        TextView t2 = text("MODERN WARFARE 3", 34, ACCENT, true);
         t2.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD_ITALIC));
         t2.setPadding(0, dp(-8), 0, 0);
         subView = text(S.t(MainActivity.nativeIsLazyJit() ? R.string.app_subtitle_lazy : R.string.app_subtitle), 13, DIM, false);
@@ -91,9 +91,9 @@ final class Launcher {
         verView = text(S.f(R.string.version, versionName), 12, Color.argb(180, 170, 176, 188), false);
         verView.setPadding(dp(2), dp(2), 0, dp(10));
 
-        // Official trimmed transparent Plum Productions logo rendered at 180 dp height so github.com/zwaetschge is crisp
+        // Official trimmed transparent inikanrian logo rendered at 180 dp height so github.com/inikanrian/mw3-android is crisp
         ImageView plumLogo = new ImageView(a);
-        plumLogo.setImageResource(R.drawable.plum_productions_logo);
+        plumLogo.setVisibility(android.view.View.GONE);
         plumLogo.setAdjustViewBounds(true);
         plumLogo.setScaleType(ImageView.ScaleType.FIT_CENTER);
         plumLogo.setContentDescription(S.t(R.string.plum_credit_desc));
@@ -103,7 +103,7 @@ final class Launcher {
         plumLogo.setBackground(round(Color.argb(90, 255, 255, 255), dp(12), Color.argb(85, 245, 183, 49)));
         plumLogo.setOnClickListener(v -> {
             try {
-                a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/zwaetschge")));
+                a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/inikanrian/mw3-android")));
             } catch (Exception ignored) { }
         });
         LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(180));
@@ -119,7 +119,7 @@ final class Launcher {
             Paint pt = new Paint(t1.getPaint());
             float full = 40 * a.getResources().getDisplayMetrics().scaledDensity;
             pt.setTextSize(full);
-            float w = pt.measureText("BAD COMPANY 2") * 1.12f;
+            float w = pt.measureText("MODERN WARFARE 3") * 1.12f;
             float size = w > avail ? full * avail / w : full;
             int gap = -Math.round(dp(6) * size / full);
             t1.post(() -> {
@@ -358,7 +358,7 @@ final class Launcher {
         String label = info != null && !info.isEmpty() ? S.f(R.string.btn_clear_jit_size, info) : S.t(R.string.btn_clear_jit);
         panel.addView(button(label, false, x -> { act.clearJitCache(); showSettings(); }));
         panel.addView(button(S.t(R.string.btn_copy_log), false, x -> act.copyLog()));
-        panel.addView(button(S.t(R.string.btn_export_log), false, x -> act.exportLog()));
+        
         TextView note = text(S.t(R.string.settings_note), 12, DIM, false);
         note.setPadding(dp(4), dp(6), dp(4), dp(6));
         panel.addView(note);

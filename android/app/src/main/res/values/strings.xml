@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- UI texts for Battlefield: Bad Company 2 Android Port. Default: English. German: values-de/strings.xml.
+<!-- UI texts for Call of Duty: Modern Warfare 3 Android Port. Default: English. German: values-de/strings.xml.
      "|"-separated strings are the choices of one setting, in the order the code expects. -->
 <resources>
-    <string name="app_name">"Battlefield: BC2"</string>
-    <string name="app_subtitle">"Battlefield: Bad Company 2 (PC) · Android · Static Recompilation"</string>
-    <string name="app_subtitle_lazy">"Battlefield: Bad Company 2 (PC) · Android · Lazy JIT"</string>
-    <string name="plum_credit_desc">"Ported by Plum Productions — tap to open github.com/zwaetschge"</string>
+    <string name="app_name">"MW3"</string>
+    <string name="app_subtitle">"Call of Duty: Modern Warfare 3 (PC) · Android · Static Recompilation"</string>
+    <string name="app_subtitle_lazy">"Call of Duty: Modern Warfare 3 (PC) · Android · Lazy JIT"</string>
+    <string name="plum_credit_desc">"Ported by inikanrian — tap to open github.com/inikanrian/mw3-android"</string>
     <string name="btn_clear_jit">"CLEAR JIT / SHADER CACHE"</string>
     <string name="btn_clear_jit_size">"CLEAR CACHE (%1$s)"</string>
     <string name="btn_copy_log">"COPY LOG (100 LINES)"</string>
@@ -30,7 +30,7 @@
     <string name="btn_quit">"QUIT"</string>
     <string name="btn_cancel">"CANCEL"</string>
     <string name="btn_back">"BACK"</string>
-    <string name="import_info">"Pick the root folder of your PC installation of Battlefield: Bad Company 2 (the folder containing BFBC2Game.exe, dist/, Package/, and Output/, e.g. on an SD card or in Downloads) or a ZIP/ZIP64 archive of that folder. Only the files needed to play are copied (about 8.5 GB)."</string>
+    <string name="import_info">"Pick the root folder of your PC installation of Call of Duty: Modern Warfare 3 (the folder containing BFBC2Game.exe, main/ and zone/, e.g. on an SD card or in Downloads) or a ZIP/ZIP64 archive of that folder. Only the files needed to play are copied (about 8.5 GB)."</string>
     <string name="btn_pick_folder">"CHOOSE FOLDER"</string>
     <string name="btn_pick_zip">"CHOOSE ZIP FILE"</string>
     <string name="setting_line">"%1$s:  %2$s"</string>
@@ -82,14 +82,14 @@
     <string name="drv_err_missing_lib">"Driver library %1$s listed in meta.json was not found in the ZIP."</string>
     <string name="drv_err_not_arm64">"Driver library is not a valid 64-bit ARM64 (arm64-v8a) ELF binary."</string>
     <string name="drv_err_read">"Could not import driver: %1$s"</string>
-    <string name="settings_note">"Adreno 6xx/7xx/8xx Auto mode uses on-demand DD-Turnip-Emu when downloaded; Mali/Immortalis/Xclipse use System Vulkan. Saves live in Android/media/ch.plum.bfbc2/saves/."</string>
-    <string name="need_game">"To play you need your own PC version of Battlefield: Bad Company 2. The app contains no game data: import your PC game folder or ZIP once, then launch directly from here."</string>
+    <string name="settings_note">"Adreno 6xx/7xx/8xx Auto mode uses on-demand DD-Turnip-Emu when downloaded; Mali/Immortalis/Xclipse use System Vulkan. Saves live in Android/media/com.mw3.recomp/saves/."</string>
+    <string name="need_game">"To play you need your own PC version of Call of Duty: Modern Warfare 3. The app contains no game data: import your PC game folder or ZIP once, then launch directly from here."</string>
     <string name="checking">"Checking …"</string>
-    <string name="ready_detail">"Battlefield: Bad Company 2 PC (DX9) · %1$.1f GB"</string>
+    <string name="ready_detail">"Call of Duty: Modern Warfare 3 PC (DX9) · %1$.1f GB"</string>
     <string name="data_present">"Game data present."</string>
     <string name="no_picker">"No file picker available: %1$s"</string>
-    <string name="imp_subfolder_err">"You selected a subfolder (dist / Package / Output). Please select the parent Battlefield: Bad Company 2 root folder containing BFBC2Game.exe instead."</string>
-    <string name="imp_no_exe_dir">"BFBC2Game.exe was not found in this folder. Pick the root folder of your Battlefield: Bad Company 2 PC installation."</string>
+    <string name="imp_subfolder_err">"You selected a subfolder (main / zone). Please select the parent Call of Duty: Modern Warfare 3 root folder containing BFBC2Game.exe instead."</string>
+    <string name="imp_no_exe_dir">"BFBC2Game.exe was not found in this folder. Pick the root folder of your Call of Duty: Modern Warfare 3 PC installation."</string>
     <string name="imp_no_exe_zip">"BFBC2Game.exe was not found in this ZIP file."</string>
     <string name="imp_no_space">"Not enough free storage: about %1$.1f GB needed, %2$.1f GB free."</string>
     <string name="imp_cancelled">"Import cancelled."</string>

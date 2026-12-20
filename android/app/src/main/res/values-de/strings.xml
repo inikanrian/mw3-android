@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">"Battlefield: BC2"</string>
-    <string name="app_subtitle">"Battlefield: Bad Company 2 (PC) · Android · Statische Rekompilierung"</string>
-    <string name="app_subtitle_lazy">"Battlefield: Bad Company 2 (PC) · Android · Lazy JIT"</string>
-    <string name="plum_credit_desc">"Portiert von Plum Productions — tippen für github.com/zwaetschge"</string>
+    <string name="app_name">"MW3"</string>
+    <string name="app_subtitle">"Call of Duty: Modern Warfare 3 (PC) · Android · Statische Rekompilierung"</string>
+    <string name="app_subtitle_lazy">"Call of Duty: Modern Warfare 3 (PC) · Android · Lazy JIT"</string>
+    <string name="plum_credit_desc">"Portiert von inikanrian — tippen für github.com/inikanrian/mw3-android"</string>
     <string name="btn_clear_jit">"JIT- / SHADER-CACHE LEEREN"</string>
     <string name="btn_clear_jit_size">"CACHE LEEREN (%1$s)"</string>
     <string name="btn_copy_log">"PROTOKOLL KOPIEREN (100 ZEILEN)"</string>
@@ -28,7 +28,7 @@
     <string name="btn_quit">"BEENDEN"</string>
     <string name="btn_cancel">"ABBRECHEN"</string>
     <string name="btn_back">"ZURÜCK"</string>
-    <string name="import_info">"Wähle den Hauptordner deiner PC-Installation von Battlefield: Bad Company 2 (der Ordner mit BFBC2Game.exe, dist/, Package/ und Output/, z. B. auf einer SD-Karte oder unter Downloads) oder eine ZIP/ZIP64-Datei dieses Ordners. Kopiert werden nur die benötigten Spieldateien (etwa 8,5 GB)."</string>
+    <string name="import_info">"Wähle den Hauptordner deiner PC-Installation von Call of Duty: Modern Warfare 3 (der Ordner mit BFBC2Game.exe, dist/, Package/ und Output/, z. B. auf einer SD-Karte oder unter Downloads) oder eine ZIP/ZIP64-Datei dieses Ordners. Kopiert werden nur die benötigten Spieldateien (etwa 8,5 GB)."</string>
     <string name="btn_pick_folder">"ORDNER WÄHLEN"</string>
     <string name="btn_pick_zip">"ZIP-DATEI WÄHLEN"</string>
     <string name="setting_line">"%1$s:  %2$s"</string>
@@ -80,13 +80,13 @@
     <string name="drv_err_missing_lib">"Die in meta.json angegebene Bibliothek %1$s wurde im ZIP nicht gefunden."</string>
     <string name="drv_err_not_arm64">"Die Treiberdatei ist keine gültige 64-Bit-ARM64-ELF-Bibliothek (arm64-v8a)."</string>
     <string name="drv_err_read">"Treiber konnte nicht importiert werden: %1$s"</string>
-    <string name="settings_note">"Adreno 6xx/7xx/8xx nutzt im Auto-Modus DD-Turnip-Emu sobald geladen; Mali/Immortalis/Xclipse nutzen System-Vulkan. Spielstände liegen unter Android/media/ch.plum.bfbc2/saves/."</string>
-    <string name="need_game">"Zum Spielen brauchst du deine eigene PC-Version von Battlefield: Bad Company 2. Die App enthält keine Spieldaten: importiere den Spielordner oder das ZIP einmal, danach startet das Spiel direkt von hier."</string>
+    <string name="settings_note">"Adreno 6xx/7xx/8xx nutzt im Auto-Modus DD-Turnip-Emu sobald geladen; Mali/Immortalis/Xclipse nutzen System-Vulkan. Spielstände liegen unter Android/media/com.mw3.recomp/saves/."</string>
+    <string name="need_game">"Zum Spielen brauchst du deine eigene PC-Version von Call of Duty: Modern Warfare 3. Die App enthält keine Spieldaten: importiere den Spielordner oder das ZIP einmal, danach startet das Spiel direkt von hier."</string>
     <string name="checking">"Wird geprüft …"</string>
-    <string name="ready_detail">"Battlefield: Bad Company 2 PC (DX9) · %1$.1f GB"</string>
+    <string name="ready_detail">"Call of Duty: Modern Warfare 3 PC (DX9) · %1$.1f GB"</string>
     <string name="data_present">"Spieldaten vorhanden."</string>
     <string name="no_picker">"Kein Dateiauswahl-Dialog verfügbar: %1$s"</string>
-    <string name="imp_subfolder_err">"Du hast einen Unterordner (dist / Package / Output) gewählt. Bitte wähle stattdessen den übergeordneten Hauptordner mit BFBC2Game.exe."</string>
+    <string name="imp_subfolder_err">"Du hast einen Unterordner (main / zone) gewählt. Bitte wähle stattdessen den übergeordneten Hauptordner mit BFBC2Game.exe."</string>
     <string name="imp_no_exe_dir">"BFBC2Game.exe wurde in diesem Ordner nicht gefunden. Wähle den Hauptordner deiner Battlefield:-Bad-Company-2-PC-Installation."</string>
     <string name="imp_no_exe_zip">"BFBC2Game.exe wurde in dieser ZIP-Datei nicht gefunden."</string>
     <string name="imp_no_space">"Zu wenig freier Speicher: etwa %1$.1f GB nötig, %2$.1f GB frei."</string>

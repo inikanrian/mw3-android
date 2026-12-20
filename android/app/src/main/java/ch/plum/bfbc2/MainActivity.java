@@ -38,12 +38,12 @@ import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 
 /**
- * Host activity for Battlefield: Bad Company 2 (PC DX9) on Android arm64-v8a.
+ * Host activity for Call of Duty: Modern Warfare 3 (PC DX9) on Android arm64-v8a.
  * Features:
  *   - D3D9 -> DXVK Native -> Vulkan (On-Demand DD-Turnip-Emu + Custom driver + boot crash-guard)
  *   - Orientation-aware Sensor.TYPE_GYROSCOPE aiming (Off / While Aiming L2/LT / Always On)
  *   - Physical/BT gamepad XInput slot 0 + auto-hidden TouchPad with smart menu tap-through
- *   - Folder/ZIP/SD import, accessible saves in Android/media/ch.plum.bfbc2/saves/
+ *   - Folder/ZIP/SD import, accessible saves in Android/media/com.mw3.recomp/saves/
  *   - 1-Tap Copy Log + Export Log for GitHub via SAF
  */
 public class MainActivity extends Activity implements SurfaceHolder.Callback, SensorEventListener {
@@ -241,7 +241,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         root.setBackgroundColor(Color.rgb(8, 8, 12));
         root.setPadding(48, 36, 48, 24);
         TextView title = new TextView(this);
-        title.setText("BATTLEFIELD: BAD COMPANY 2 · RECOMP");
+        title.setText("CALL OF DUTY: MODERN WARFARE 3 · RECOMP");
         title.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
         title.setTextColor(Launcher.ACCENT);
         title.setTextSize(22);

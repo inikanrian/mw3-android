@@ -18,7 +18,7 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
- * Imports the user's own PC copy of Battlefield: Bad Company 2 (PC DX9) into app storage
+ * Imports the user's own PC copy of Call of Duty: Modern Warfare 3 (PC DX9) into app storage
  * via SAF folder picker or ZIP/ZIP64 archive, skipping Support/, install/, pb/, and Redist/.
  */
 final class GameImporter {

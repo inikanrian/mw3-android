@@ -20,10 +20,10 @@ android {
             useLegacyPackaging = false
         }
     }
+    signingConfigs { create("fixed") { storeFile = file("../../mw3key"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } }
     buildTypes {
         getByName("debug") { isDebuggable = true; signingConfig = signingConfigs.getByName("fixed") }
     }
-    signingConfigs { create("fixed") { storeFile = file("../../mw3key"); storePassword = "android"; keyAlias = "androiddebugkey"; keyPassword = "android" } }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

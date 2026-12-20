@@ -10,7 +10,7 @@ import android.view.MotionEvent;
 import android.view.View;
 
 /**
- * On-screen FPS gamepad overlay for Battlefield: Bad Company 2 with smart menu tap-through
+ * On-screen FPS gamepad overlay for Call of Duty: Modern Warfare 3 with smart menu tap-through
  * and high-contrast outlined labels readable on both bright and dark scenes.
  */
 public class TouchPad extends View {
