@@ -254,6 +254,27 @@ static void shim_RaiseException(void) {
         if (magic == 0x19930520u || magic == 0x19930521u || magic == 0x19930522u)
             tm_eh_raise(rd32(args + 4), rd32(args + 8), g_cur_func);
     }
+    if (ARG(0) == 0xE06D7363u && ARG(2) >= 3 && ARG(3)) {
+        uint32_t a   = ARG(3);
+        uint32_t obj = rd32(a + 4);
+        uint32_t ti  = rd32(a + 8);
+        TM_INFO("EXC magic=%08X obj=%08X throwinfo=%08X", rd32(a), obj, ti);
+        if (ti) {
+            uint32_t cta = rd32(ti + 12);
+            uint32_t n   = rd32(cta);
+            for (uint32_t i = 0; i < n && i < 4; i++) {
+                uint32_t ct = rd32(cta + 4 + i * 4);
+                uint32_t td = rd32(ct + 4);
+                TM_INFO("EXC type[%u]: %s", i, (const char *)G2H(td + 8));
+            }
+        }
+        if (obj) {
+            uint32_t w = rd32(obj + 4);
+            TM_INFO("EXC what=%s", w ? (const char *)G2H(w) : "(null)");
+            for (int i = 0; i < 32; i += 4)
+                TM_INFO("EXC obj+%02X: %08X", i, rd32(obj + i));
+        }
+    }
     tm_fatal("RaiseException(code %08X flags %u nargs %u args %08X) from %08X - no handler (guest SEH)",
              ARG(0), ARG(1), ARG(2), ARG(3), g_cur_func);
 }
