@@ -435,8 +435,8 @@ static void shim_GetSaveFileNameW(void) { RET(0, 1); }
 static void shim_CommDlgExtendedError(void) { RET(0, 0); }
 
 /* ------------------------------------------------------------ Steamworks (cdecl) */
-static void shim_SteamAPI_Init(void) { TM_INFO("SteamAPI_Init: Steam not available"); RETC(0); }
-static void shim_SteamAPI_IsSteamRunning(void) { RETC(0); }
+static void shim_SteamAPI_Init(void) { RETC(1); }
+static void shim_SteamAPI_IsSteamRunning(void) { RETC(1); }
 static void shim_SteamAPI_Shutdown(void) { RETC(0); }
 static void shim_SteamAPI_RunCallbacks(void) { RETC(0); }
 static void shim_SteamAPI_RegisterCallback(void) { RETC(0); }

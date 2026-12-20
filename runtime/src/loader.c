@@ -284,7 +284,7 @@ static __thread uint32_t t_missing_va;
 static void missing_import(void) {
  const char *n=tm_import_name(t_missing_va); const char *at=n?strrchr(n,64):0;
  TM_WARN("stub missing %s from %08X",n?n:"?",g_cur_func);
- if(n&&strstr(n,"SteamAPI_Restart")) RETC(1); if(n&&strstr(n,"SteamAPI_Init")) RETC(1); if(at) RET(0,atoi(at+1)/4); RETC(0);
+ if(n&&strstr(n,"SteamAPI_Restart")) RETC(0); if(n&&strstr(n,"SteamAPI_Init")) RETC(1); if(at) RET(0,atoi(at+1)/4); RETC(0);
 }
 
 uintptr_t tm_lookup_import_tagged(uint32_t va) {
