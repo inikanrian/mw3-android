@@ -251,7 +251,7 @@ static void shim_RaiseException(void) {
         /* MSVC C++ throw: { magic, object, ThrowInfo }; eh.c finds the catch and
          * longjmps there; it returns only when nothing catches it. */
         uint32_t args = ARG(3), magic = rd32(args);
-        magic &= 0x7FFFFFFFu; if (magic == 0x19930520u || magic == 0x19930521u || magic == 0x19930522u)
+        if (magic == 0x91930520u || magic == 0x19930520u || magic == 0x19930521u || magic == 0x19930522u)
             tm_eh_raise(rd32(args + 8), rd32(args + 4), g_cur_func);
     }
     if (ARG(0) == 0xE06D7363u && ARG(2) >= 3 && ARG(3)) {
