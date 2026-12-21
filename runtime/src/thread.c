@@ -265,14 +265,14 @@ int tm_tls_set(uint32_t i, uint32_t v) { if (i >= 64 || !T_SELF_OK || !t_self) r
 #endif
 static void watchdog_sig(int sig) {
     (void)sig;
-    if (!tm_cpu_bound()) return;
+
     uint32_t s0 = 0, s1 = 0, s2 = 0, s3 = 0, ra = 0;
     if (g_esp >= 0x00100000u && g_esp < 0xF0000000u) {
         s0 = rd32(g_esp); s1 = rd32(g_esp + 4); s2 = rd32(g_esp + 8); s3 = rd32(g_esp + 12);
     }
     if (g_ebp >= 0x00100000u && g_ebp < 0xF0000000u) ra = rd32(g_ebp + 4);
-    TM_ERR("WD tid=%u func=%08X eax=%08X ecx=%08X esp=%08X ebp=%08X [esp]=%08X %08X %08X %08X [ebp+4]=%08X",
-           tm_thread_id(), g_cur_func, g_eax, g_ecx, g_esp, g_ebp, s0, s1, s2, s3, ra);
+    TM_ERR("WD cpu=%d tid=%u func=%08X eax=%08X ecx=%08X esp=%08X ebp=%08X [esp]=%08X %08X %08X %08X [ebp+4]=%08X",
+           tm_cpu_bound(), tm_thread_id(), g_cur_func, g_eax, g_ecx, g_esp, g_ebp, s0, s1, s2, s3, ra);
 }
 static void *watchdog_main(void *arg) {
     int first = ((int *)arg)[0], every = ((int *)arg)[1];
@@ -291,7 +291,7 @@ static void *watchdog_main(void *arg) {
 static void watchdog_start(void) {
     static int cfg[2];
     const char *e = getenv("TM_WATCHDOG");
-    if (!e || sscanf(e, "%d,%d", &cfg[0], &cfg[1]) < 1 || cfg[0] <= 0) return;
+    cfg[0]=8; cfg[1]=8; if (e) sscanf(e, "%d,%d", &cfg[0], &cfg[1]); if (cfg[0] <= 0) return;
     struct sigaction sa; memset(&sa, 0, sizeof sa); sa.sa_handler = watchdog_sig; sa.sa_flags = SA_RESTART;
     sigaction(SIGUSR2, &sa, NULL);
     pthread_t t; pthread_create(&t, NULL, watchdog_main, cfg); pthread_detach(t);
