@@ -1084,7 +1084,7 @@ static void shim__open(void) {
     if (wflags & 0x0200) pflags |= O_TRUNC;
     if (wflags & 0x0008) pflags |= O_APPEND;
     int fd = open(host, pflags, 0644);
-    if (fd < 0) { set_crt_errno(errno); RETC((uint32_t)-1); }
+    if (fd < 0) { TM_INFO("_open FAIL %s -> %s", ARGS(0), host); set_crt_errno(errno); RETC((uint32_t)-1); }
     RETC((uint32_t)fd_alloc(fd));
 }
 static void shim__close(void) {

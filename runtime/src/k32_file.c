@@ -49,6 +49,13 @@ void tm_path_set_roots(const char *game, const char *user, const char *temp) {
     snprintf(d, sizeof d, "%s/overlay", g_user_dir); mkdirs_all(d);
     const char *saves_env = getenv("BFBC2_SAVES_DIR");
     if (saves_env && *saves_env) mkdirs_all(saves_env);
+    TM_INFO("roots game=%s user=%s", g_game_dir, g_user_dir);
+    { const char *chk[]={"localization.txt","iw5sp.exe","main","zone",0};
+      for(int i=0;chk[i];i++){ char p[2048]; struct stat st; snprintf(p,sizeof p,"%s/%s",g_game_dir,chk[i]);
+        TM_INFO("rootchk %s = %s", chk[i], stat(p,&st)?"MISSING":"ok"); }
+      DIR *dd=opendir(g_game_dir); struct dirent *de; int n=0;
+      while(dd&&(de=readdir(dd))&&n<25){ if(de->d_name[0]!='.'){ TM_INFO("rootls %s",de->d_name); n++; } }
+      if(dd) closedir(dd); }
 }
 
 static int prefix_ci(const char *s, const char *p) { return !strncasecmp(s, p, strlen(p)) && (s[strlen(p)] == 0 || s[strlen(p)] == '/'); }
@@ -338,8 +345,7 @@ static uint32_t open_file(const char *winpath, uint32_t access, uint32_t disp, u
     if (fd < 0) {
         uint32_t e = win_err(errno);
         if (errno == ENOENT) { char par[2048]; snprintf(par, sizeof par, "%s", host); char *s = strrchr(par, '/'); if (s) { *s = 0; if (stat(par, &st) != 0) e = 3; } }
-        if ((access & 0x40000000u) != 0 || tm_log_level >= TM_LOG_TRACE)
-            TM_INFO("CreateFile(%s -> %s, acc %X, disp %u) failed: %s", winpath, host, access, disp, strerror(errno));
+        TM_INFO("CreateFile FAIL %s -> %s acc %X disp %u: %s", winpath, host, access, disp, strerror(errno));
         tm_set_last_error(e);
         return 0xFFFFFFFFu;
     }
@@ -579,7 +585,7 @@ static void shim_GetFileInformationByHandle(void) {
 static uint32_t get_attrs(const char *winpath) {
     char host[2048]; struct stat st;
     tm_path_to_host(winpath, host, sizeof host);
-    if (stat(host, &st)) { tm_set_last_error(2); return 0xFFFFFFFFu; }
+    if (stat(host, &st)) { TM_INFO("GetAttrs FAIL %s -> %s", winpath, host); tm_set_last_error(2); return 0xFFFFFFFFu; }
     return attrs_of(&st);
 }
 static void shim_GetFileAttributesA(void) { RET(get_attrs(ARGS(0)), 1); }
@@ -587,7 +593,7 @@ static void shim_GetFileAttributesW(void) { char p[1024]; RET(get_attrs(tm_w2u(A
 static int fill_attr_data(const char *winpath, uint32_t out) {
     char host[2048]; struct stat st;
     tm_path_to_host(winpath, host, sizeof host);
-    if (stat(host, &st)) { tm_set_last_error(2); return 0; }
+    if (stat(host, &st)) { TM_INFO("GetAttrsEx FAIL %s -> %s", winpath, host); tm_set_last_error(2); return 0; }
     wr32(out, attrs_of(&st));
     uint64_t c = ft_from_ts(st.st_ctim), a = ft_from_ts(st.st_atim), m = ft_from_ts(st.st_mtim);
     memcpy(G2H(out + 4), &c, 8); memcpy(G2H(out + 12), &a, 8); memcpy(G2H(out + 20), &m, 8);
