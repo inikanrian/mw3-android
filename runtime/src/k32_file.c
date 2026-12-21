@@ -173,6 +173,12 @@ int tm_path_to_host(const char *winpath, char *out, size_t cap) {
     } else if (norm[0] == 'C' && prefix_ci(rest, "/Temp")) {
         snprintf(host, sizeof host, "%s%s", g_temp_dir, rest + 5);
         root_len = strlen(g_temp_dir);
+    } else if (norm[0] == 'C' && !prefix_ci(rest,"/Users") && !prefix_ci(rest,"/ProgramData") && !prefix_ci(rest,"/Windows")) {
+        char cand[2048]; struct stat cst;
+        snprintf(cand, sizeof cand, "%s%s", g_game_dir, rest);
+        resolve_ci(cand, strlen(g_game_dir));
+        if (stat(cand,&cst)==0) { snprintf(host,sizeof host,"%s",cand); root_len=strlen(g_game_dir); }
+        else { snprintf(host, sizeof host, "%s%s", g_user_dir, rest); root_len = strlen(g_user_dir); }
     } else if (norm[0] == 'C') {
         snprintf(host, sizeof host, "%s%s", g_user_dir, rest);
         root_len = strlen(g_user_dir);
