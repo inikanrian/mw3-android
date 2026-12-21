@@ -522,7 +522,7 @@ static void shim_CreateSemaphoreExW(void) { char n[256]; RET(create_named(ARG(3)
 static void shim_SetEvent(void) {
     tm_object *o = tm_handle_get(ARG(0), TMO_EVENT);
     if (!o) { tm_set_last_error(ERROR_INVALID_HANDLE); RET(0, 1); }
-    TM_INFO("SetEvent h=%X", ARG(0)); tm_sync_lock(); o->signaled = 1; tm_sync_wake(o); tm_sync_unlock();
+    TM_INFO("SetEvent h=%X tid=%u", ARG(0), tm_thread_id()); tm_sync_lock(); o->signaled = 1; tm_sync_wake(o); tm_sync_unlock();
     RET(1, 1);
 }
 static void shim_ResetEvent(void) {
@@ -621,9 +621,9 @@ uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms) 
     return result;
 }
 
-static void shim_WaitForSingleObject(void) { if (ARG(0)==0x1CC) { TM_INFO("Wait1CC bypass tid=%u", tm_thread_id()); RET(0, 2); }
+static void shim_WaitForSingleObject(void) { if (ARG(0)==0x1CC) { TM_INFO("Wait1CC bypass tid=%u", tm_thread_id()); RET(0, 2); } if (ARG(0)==0x124) { static int b124; if (b124++<5) TM_INFO("Wait124 bypass tid=%u", tm_thread_id()); RET(0, 2); }
     uint32_t h = ARG(0);
-    if (ARG(1)>10) TM_INFO("Wait h=%X ms=%u", h, ARG(1));
+    if (ARG(1)>10) TM_INFO("Wait h=%X ms=%u tid=%u", h, ARG(1), tm_thread_id());
     RET(tm_wait_multiple(1, &h, 0, (h==0x1CC && ARG(1)>3000) ? 3000 : ARG(1)), 2);
 }
 static void shim_WaitForSingleObjectEx(void) {
