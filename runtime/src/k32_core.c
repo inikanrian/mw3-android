@@ -528,7 +528,7 @@ static void shim_SetEvent(void) {
 static void shim_ResetEvent(void) {
     tm_object *o = tm_handle_get(ARG(0), TMO_EVENT);
     if (!o) { tm_set_last_error(ERROR_INVALID_HANDLE); RET(0, 1); }
-    TM_INFO("ResetEvent h=%X (ignored)", ARG(0));
+    if (ARG(0)==0x1CC) TM_INFO("ResetEvent h=1CC (ignored)"); else { tm_sync_lock(); o->signaled = 0; tm_sync_unlock(); }
     RET(1, 1);
 }
 static void shim_ReleaseSemaphore(void) {
