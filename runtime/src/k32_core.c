@@ -621,7 +621,7 @@ uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms) 
     return result;
 }
 
-static void shim_WaitForSingleObject(void) {
+static void shim_WaitForSingleObject(void) { if (ARG(0)==0x1CC) { TM_INFO("Wait1CC bypass tid=%u", tm_thread_id()); RET(0, 2); }
     uint32_t h = ARG(0);
     if (ARG(1)>10) TM_INFO("Wait h=%X ms=%u", h, ARG(1));
     RET(tm_wait_multiple(1, &h, 0, (h==0x1CC && ARG(1)>3000) ? 3000 : ARG(1)), 2);
@@ -708,7 +708,7 @@ static void shim_TryEnterCriticalSection(void) {
     uint32_t *owner_p = (uint32_t *)G2H(cs + 12);
     if (__atomic_load_n(owner_p, __ATOMIC_RELAXED) == me) { wr32(cs + 8, rd32(cs + 8) + 1); RET(1, 1); }
     uint32_t zero = 0;
-    if (!__atomic_compare_exchange_n(owner_p, &zero, me, 0, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) RET(0, 1);
+    if (!__atomic_compare_exchange_n(owner_p, &zero, me, 0, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED)) { static int tf; if (tf++<20) TM_INFO("TryCS fail %X owner=%u tid=%u", cs, *owner_p, me); RET(0, 1); }
     wr32(cs + 8, 1); wr32(cs + 4, 0);
     RET(1, 1);
 }
