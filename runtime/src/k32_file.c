@@ -35,10 +35,28 @@ static void mkdirs_all(const char *dir) {
     mkdir(tmp, 0755);
 }
 
+static int find_loc(const char *dir,int depth,char *out,size_t cap){
+  char p[2048]; struct stat st;
+  snprintf(p,sizeof p,"%s/localization.txt",dir);
+  if(stat(p,&st)==0){ snprintf(out,cap,"%s",dir); return 1; }
+  if(depth<=0) return 0;
+  DIR *d=opendir(dir); if(!d) return 0; struct dirent *de; int r=0;
+  while(!r&&(de=readdir(d))){
+    if(de->d_name[0]=='.') continue;
+    snprintf(p,sizeof p,"%s/%s",dir,de->d_name);
+    if(stat(p,&st)==0&&S_ISDIR(st.st_mode)) r=find_loc(p,depth-1,out,cap);
+  }
+  closedir(d); return r;
+}
+
 void tm_path_set_roots(const char *game, const char *user, const char *temp) {
     snprintf(g_game_dir, sizeof g_game_dir, "%s", game);
     snprintf(g_user_dir, sizeof g_user_dir, "%s", user);
     snprintf(g_temp_dir, sizeof g_temp_dir, "%s", temp);
+    { char p[2048]; struct stat st; snprintf(p,sizeof p,"%s/localization.txt",g_game_dir);
+      if(stat(p,&st)!=0){ char found[1024];
+        if(find_loc(g_game_dir,4,found,sizeof found)){ TM_INFO("game root auto-fix %s -> %s",g_game_dir,found);
+          snprintf(g_game_dir,sizeof g_game_dir,"%s",found); } } }
     mkdirs_all(g_user_dir);
     mkdirs_all(g_temp_dir);
     char d[2048];
@@ -341,6 +359,12 @@ static uint32_t open_file(const char *winpath, uint32_t access, uint32_t disp, u
                 }
             }
         }
+    }
+    if (fd < 0 && strcasestr(host,"/iw5sp.exe")) {
+        char alt[2048]; snprintf(alt,sizeof alt,"%s",host);
+        char *q=strcasestr(alt,"/iw5sp.exe"); strcpy(q,"/BFBC2Game.exe");
+        fd=open(alt,flags|O_CLOEXEC,0644);
+        if(fd>=0){ TM_INFO("exe fallback %s",alt); snprintf(host,sizeof host,"%s",alt); }
     }
     if (fd < 0) {
         uint32_t e = win_err(errno);
