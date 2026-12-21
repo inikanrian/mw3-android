@@ -222,10 +222,12 @@ void tm_eh_raise(uint32_t obj, uint32_t ti, uint32_t from) {
     TM_INFO("eh raise obj=%08X ti=%08X cta=%08X ntypes=%u type=%s teb=%08X rn=%08X", obj, ti, cta, ntypes, tname, teb, teb?rd32(teb):0);
     if (!teb) return;
     for (uint32_t rn = rd32(teb); rn && rn != 0xFFFFFFFFu; rn = rd32(rn)) {
-        uint32_t fi = thunk_funcinfo(rd32(rn + 4));
+        uint32_t fi = rd32(rn + 8);
+        if (!(fi >= g_image.image_base && fi < g_image.image_base + g_image.size_of_image)) fi = thunk_funcinfo(rd32(rn + 4));
+        TM_INFO("eh node: %08X %08X %08X %08X %08X", rd32(rn), rd32(rn+4), rd32(rn+8), rd32(rn+12), rd32(rn+16));
         TM_INFO("eh frame rn=%08X handler=%08X fi=%08X state=%d", rn, rd32(rn+4), fi, (int32_t)rd32(rn+8));
         if (!fi) continue;
-        int32_t st = (int32_t)rd32(rn + 8);
+        int32_t st = (int32_t)rd32(rn + 12);
         uint32_t ntry = rd32(fi + 12), ptry = rd32(fi + 16);
         TM_INFO("eh fi=%08X ntry=%u", fi, ntry);
         for (uint32_t t = 0; t < ntry; t++) {
