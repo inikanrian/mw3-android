@@ -31,18 +31,65 @@ static void shim_GetGeoInfoA(void) {
     memcpy(G2H(buf), s, len);
     RET(len, 5);
 }
-/* WaitForMultipleObjectsEx(nCount, lpHandles, bWaitAll, dwMilliseconds, bAlertable) */
-int tm_apc_drain(void);
-static void shim_WaitForMultipleObjectsEx(void) {
-    uint32_t n = ARG(0), handles = ARG(1), wait_all = ARG(2), ms = ARG(3), alertable = ARG(4);
-    if (alertable && tm_apc_drain()) RET(0xC0u, 5);
-    uint32_t fn = tm_proc_address("kernel32.dll", "WaitForMultipleObjects");
-    if (fn) {
-        uint32_t r = tm_call_guest(fn, 4, n, handles, wait_all, ms);
-        if (alertable && tm_apc_drain()) RET(0xC0u, 5);
-        RET(r, 5);
+/* Validate a whole guest range through VirtualQuery metadata before any
+ * direct guest read. tm_vm_query takes a guest address for its output. */
+/* mem.c manages NPAGES (1<<20) pages of GPAGE (4096) bytes = 4 GiB. */
+#define GUEST_MEM_BYTES 0x100000000ull
+static int guest_prot_readable(uint32_t protect) {
+    if (protect & ~0xFFu) return 0; /* project stores only the low PAGE_* byte */
+    switch (protect) {
+    case 0x02u: /* PAGE_READONLY */
+    case 0x04u: /* PAGE_READWRITE */
+    case 0x08u: /* PAGE_WRITECOPY */
+    case 0x20u: /* PAGE_EXECUTE_READ */
+    case 0x40u: /* PAGE_EXECUTE_READWRITE */
+    case 0x80u: /* PAGE_EXECUTE_WRITECOPY */
+        return 1;
+    default:
+        return 0;
     }
-    RET(0, 5);
+}
+static int guest_range_readable(uint32_t addr, uint32_t len) {
+    if (!len || addr < TM_NULL_GUARD || (uint64_t)addr >= GUEST_MEM_BYTES ||
+        (uint64_t)len > GUEST_MEM_BYTES - (uint64_t)addr) return 0;
+    uint32_t mbi = tm_galloc(28);
+    if (!mbi) return 0;
+    int ok = 1;
+    uint32_t cur = addr, rem = len;
+    while (rem) {
+        if ((uint64_t)cur >= GUEST_MEM_BYTES) { ok = 0; break; }
+        if (tm_vm_query(cur, mbi) != 28) { ok = 0; break; }
+        uint32_t base = rd32(mbi + 0);
+        uint32_t rsize = rd32(mbi + 12);
+        uint32_t state = rd32(mbi + 16);
+        uint32_t protect = rd32(mbi + 20);
+        if (state != 0x1000u || base != (cur & ~0xFFFu) || !rsize ||
+            (rsize & 0xFFFu) != 0 || !guest_prot_readable(protect)) { ok = 0; break; }
+        uint64_t end = (uint64_t)base + rsize;
+        if (end <= (uint64_t)cur || end > GUEST_MEM_BYTES) { ok = 0; break; }
+        uint64_t avail = end - (uint64_t)cur;
+        uint32_t step = avail < (uint64_t)rem ? (uint32_t)avail : rem;
+        if (!step) { ok = 0; break; }
+        if (step < rem) {
+            cur = (uint32_t)((uint64_t)cur + step);
+            rem -= step;
+        } else {
+            rem = 0;
+        }
+    }
+    tm_gfree(mbi);
+    return ok;
+}
+/* WaitForMultipleObjectsEx(nCount, lpHandles, bWaitAll, dwMilliseconds, bAlertable) */
+static void shim_WaitForMultipleObjectsEx(void) {
+    uint32_t n = ARG(0), arr = ARG(1), wait_all = ARG(2), ms = ARG(3), alertable = ARG(4);
+    TM_INFO("WaitForMultipleObjectsEx n=%u ms=%u alertable=%u tid=%u", n, ms, alertable, tm_thread_id());
+    if (n == 0 || n > 64) RET(0xFFFFFFFFu, 5); /* WAIT_FAILED */
+    uint32_t len = n * 4u;
+    if (!guest_range_readable(arr, len)) RET(0xFFFFFFFFu, 5); /* WAIT_FAILED */
+    uint32_t hs[64];
+    for (uint32_t i = 0; i < n; i++) hs[i] = rd32(arr + 4 * i);
+    RET(tm_wait_multiple_ex(n, hs, wait_all != 0, ms, alertable != 0), 5);
 }
 static void shim_GetEnvironmentVariableA(void) {
     const char *name = ARGS(0);

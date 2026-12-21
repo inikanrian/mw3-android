@@ -254,6 +254,10 @@ uint32_t   tm_handle_dup(uint32_t h);
 #define TM_PSEUDO_PROCESS 0xFFFFFFFFu
 #define TM_PSEUDO_THREAD  0xFFFFFFFEu
 
+/* kernel32 wait core (k32_core.c); alertable enables APC wake-up/draining. */
+uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms);
+uint32_t tm_wait_multiple_ex(uint32_t n, const uint32_t *hs, int all, uint32_t ms, int alertable);
+
 /* sync: one mutex + condvar for all waitable objects */
 void tm_sync_lock(void);
 void tm_sync_unlock(void);

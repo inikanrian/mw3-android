@@ -577,21 +577,65 @@ static int is_signaled(tm_object *o) {
 
 #define WAIT_TIMEOUT 0x102u
 #define WAIT_FAILED 0xFFFFFFFFu
+#define WAIT_IO_COMPLETION 0xC0u
 
 extern int tm_machine_held(void);
-uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms) {
+int tm_apc_drain(void);
+int tm_apc_pending_locked(void);
+const void *tm_apc_wait_key(void);
+void tm_apc_wait_key_release(const void *key);
+/* Run queued APCs for an alertable wait. Guest callbacks need the machine,
+ * so acquire it if the caller does not already hold it, then restore state. */
+static uint32_t drain_alertable_apcs(uint32_t alertable) {
+    if (!alertable) return 0;
+    int held = tm_machine_held();
+    if (!held) tm_machine_lock();
+    int ran = tm_apc_drain();
+    if (!held) tm_machine_unlock();
+    return ran ? WAIT_IO_COMPLETION : 0;
+}
+/* Alertable wait: include this thread's APC wake key in the sync wait so a
+ * newly queued APC wakes the loop immediately. Non-alertable callers pass
+ * alertable=0 and keep exactly the original object/timeout behavior. */
+static uint32_t wait_multiple_ex(uint32_t n, const uint32_t *hs, int all, uint32_t ms, int alertable) {
     tm_object *objs[64];
+    const void *keys[65];
     if (n == 0 || n > 64) return WAIT_FAILED;
     for (uint32_t i = 0; i < n; i++) {
-        if (hs[i] == TM_PSEUDO_THREAD || hs[i] == TM_PSEUDO_PROCESS) { objs[i] = NULL; continue; }
+        if (hs[i] == TM_PSEUDO_THREAD || hs[i] == TM_PSEUDO_PROCESS) { objs[i] = NULL; keys[i] = NULL; continue; }
         objs[i] = tm_handle_get(hs[i], 0);
+        keys[i] = objs[i];
         if (!objs[i]) { TM_WARN("wait on invalid handle %08X from %08X", hs[i], g_cur_func); tm_set_last_error(ERROR_INVALID_HANDLE); return WAIT_FAILED; }
+    }
+    uint32_t nkeys = n;
+    const void *apc_key = NULL;
+    if (alertable) {
+        apc_key = tm_apc_wait_key();
+        keys[nkeys++] = apc_key;
     }
     uint64_t start = tm_now_ns();
     uint32_t result = WAIT_TIMEOUT;
     int released = 0;
     tm_sync_lock();
     for (;;) {
+        /* APCs take precedence over object signaling in an alertable wait.
+         * tm_apc_drain() invokes guest callbacks, so the sync mutex must not be
+         * held across it (callbacks may take it again via kernel32 shims). */
+        if (alertable && tm_apc_pending_locked()) {
+            tm_sync_unlock();
+            /* Do not hold a wait_ref across guest callbacks: ExitThread longjmps
+             * out of the callback and would otherwise leak a closed slot. */
+            tm_apc_wait_key_release(apc_key);
+            apc_key = NULL;
+            if (drain_alertable_apcs(1)) {
+                if (released) tm_machine_lock();
+                return WAIT_IO_COMPLETION;
+            }
+            apc_key = tm_apc_wait_key();
+            keys[nkeys - 1] = apc_key;
+            tm_sync_lock();
+            continue;
+        }
         if (all) {
             int ok = 1;
             for (uint32_t i = 0; i < n; i++) if (objs[i] && !is_signaled(objs[i])) ok = 0;
@@ -611,14 +655,24 @@ uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms) 
             tm_sync_lock();
             continue;
         }
-        if (!tm_sync_wait_keys((const void *const *)objs, (int)n, ms, start)) { /* timed out: one last check */
+        if (!tm_sync_wait_keys(keys, (int)nkeys, ms, start)) {
+            /* Timeout: an APC may have arrived at the deadline; drain it first. */
+            if (alertable && tm_apc_pending_locked()) continue;
+            /* timed out: one last object check */
             if (!all) { for (uint32_t i = 0; i < n; i++) if (objs[i] && try_acquire(objs[i])) { result = i; break; } }
             break;
         }
     }
     tm_sync_unlock();
+    tm_apc_wait_key_release(apc_key);
     if (released) tm_machine_lock();
     return result;
+}
+uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms) {
+    return wait_multiple_ex(n, hs, all, ms, 0);
+}
+uint32_t tm_wait_multiple_ex(uint32_t n, const uint32_t *hs, int all, uint32_t ms, int alertable) {
+    return wait_multiple_ex(n, hs, all, ms, alertable != 0);
 }
 
 static void shim_WaitForSingleObject(void) {
@@ -627,8 +681,10 @@ static void shim_WaitForSingleObject(void) {
     RET(tm_wait_multiple(1, &h, 0, ARG(1)), 2);
 }
 static void shim_WaitForSingleObjectEx(void) {
-    uint32_t h = ARG(0);
-    if (ARG(1)>10) TM_INFO("WaitEx h=%X ms=%u", h, ARG(1)); RET(tm_wait_multiple(1, &h, 0, ARG(1)), 3);
+    uint32_t h = ARG(0), ms = ARG(1), alertable = ARG(2);
+    TM_INFO("WaitForSingleObjectEx h=%X ms=%u alertable=%u tid=%u", h, ms, alertable, tm_thread_id());
+    if (alertable && drain_alertable_apcs(1)) RET(WAIT_IO_COMPLETION, 3);
+    RET(wait_multiple_ex(1, &h, 0, ms, alertable != 0), 3);
 }
 static void shim_WaitForMultipleObjects(void) {
     uint32_t n = ARG(0), arr = ARG(1), hs[64];
@@ -817,13 +873,67 @@ static void shim_Sleep(void) {
     if (held) tm_machine_lock();
     RET(0, 1);
 }
-static void shim_SleepEx(void) {
-    uint32_t ms = ARG(0);
+/* Alertable SleepEx sleeps on the APC wake key so a new APC wakes it early.
+ * Returns 1 if an APC ran (caller returns WAIT_IO_COMPLETION), else 0. */
+static int sleep_ex_alertable(uint32_t ms) {
+    if (drain_alertable_apcs(1)) return 1;
+    if (ms == 0) {
+        int held = tm_machine_held();
+        if (held) tm_machine_yield(); else sched_yield();
+        return drain_alertable_apcs(1) != 0;
+    }
+    const void *key = tm_apc_wait_key();
+    uint64_t start = tm_now_ns();
     int held = tm_machine_held();
-    if (ms == 0) { if (held) tm_machine_yield(); else sched_yield(); RET(0, 2); }
-    if (held) tm_machine_unlock();
-    { struct timespec ts = { ms / 1000, (long)(ms % 1000) * 1000000L }; nanosleep(&ts, NULL); }
-    if (held) tm_machine_lock();
+    int released = 0;
+    tm_sync_lock();
+    for (;;) {
+        if (tm_apc_pending_locked()) {
+            tm_sync_unlock();
+            /* Release before running APCs so an ExitThread longjmp in a guest
+             * callback cannot leave this slot pinned forever. */
+            tm_apc_wait_key_release(key);
+            key = NULL;
+            if (drain_alertable_apcs(1)) {
+                if (released) tm_machine_lock();
+                return 1;
+            }
+            key = tm_apc_wait_key();
+            tm_sync_lock();
+            continue;
+        }
+        if (!released && held) {
+            tm_sync_unlock();
+            tm_machine_unlock();
+            released = 1;
+            tm_sync_lock();
+            continue;
+        }
+        if (!tm_sync_wait_keys(&key, 1, ms, start)) {
+            if (tm_apc_pending_locked()) continue;
+            break;
+        }
+    }
+    tm_sync_unlock();
+    tm_apc_wait_key_release(key);
+    if (released) tm_machine_lock();
+    return 0;
+}
+static void shim_SleepEx(void) {
+    uint32_t ms = ARG(0), alertable = ARG(1);
+    TM_INFO("SleepEx ms=%u alertable=%u tid=%u", ms, alertable, tm_thread_id());
+    if (alertable) {
+        if (sleep_ex_alertable(ms)) RET(WAIT_IO_COMPLETION, 2);
+        RET(0, 2);
+    }
+    int held = tm_machine_held();
+    if (ms == 0) {
+        if (held) tm_machine_yield(); else sched_yield();
+    } else {
+        if (held) tm_machine_unlock();
+        { struct timespec ts = { ms / 1000, (long)(ms % 1000) * 1000000L }; nanosleep(&ts, NULL); }
+        if (held) tm_machine_lock();
+    }
     RET(0, 2);
 }
 static void shim_SwitchToThread(void) {

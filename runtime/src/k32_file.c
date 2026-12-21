@@ -474,26 +474,158 @@ static void shim_WriteFile(void) {
     if (put) wr32(put, (uint32_t)r);
     RET(1, 5);
 }
-/* Per-thread APC queue for ReadFileEx / WriteFileEx completion routines. */
-typedef struct { uint32_t cb, err, nbytes, ov; } tm_apc_t;
+/* Per-thread APC queues for ReadFileEx / WriteFileEx completion routines and
+ * QueueUserAPC. Queues and their wake keys are protected by tm_sync_lock so an
+ * alertable wait can sleep on its wake key and be woken when an APC is queued. */
+typedef struct { uint32_t cb; int nargs; uint32_t args[3]; } tm_apc_t;
 #define TM_MAX_APC 64
-static __thread tm_apc_t t_apc[TM_MAX_APC];
-static __thread int t_apc_head, t_apc_tail;
+typedef struct tm_apc_slot {
+    uint32_t tid;
+    int wake_key;
+    int head, tail;
+    int closed;          /* retired; kept alive while wait_refs > 0 */
+    int wait_refs;       /* active alertable waits holding &wake_key */
+    tm_apc_t q[TM_MAX_APC];
+    struct tm_apc_slot *next;
+} tm_apc_slot;
+static tm_apc_slot *g_apc_queues;
+
+int tm_thread_is_active_tid(uint32_t tid);   /* thread.c */
+
+/* Caller holds tm_sync_lock. */
+static tm_apc_slot *tm_apc_find(uint32_t tid, int create) {
+    for (tm_apc_slot *s = g_apc_queues; s; s = s->next)
+        if (s->tid == tid && !s->closed) return s;
+    if (!create) return NULL;
+    tm_apc_slot *s = calloc(1, sizeof *s);
+    if (!s) tm_fatal("APC queue allocation failed");
+    s->tid = tid;
+    s->next = g_apc_queues;
+    g_apc_queues = s;
+    return s;
+}
+
+const void *tm_apc_wait_key(void) {
+    tm_sync_lock();
+    tm_apc_slot *s = tm_apc_find(tm_thread_id(), 1);
+    s->wait_refs++;
+    const void *key = &s->wake_key;
+    tm_sync_unlock();
+    return key;
+}
+
+/* Release the wait reference taken by tm_apc_wait_key(). A closed slot is
+ * freed here or in tm_apc_cleanup_thread(), whichever retires the last user. */
+void tm_apc_wait_key_release(const void *key) {
+    if (!key) return;
+    tm_apc_slot *s = (tm_apc_slot *)((char *)key - offsetof(tm_apc_slot, wake_key));
+    tm_sync_lock();
+    if (s->wait_refs > 0) s->wait_refs--;
+    int free_slot = s->closed && s->wait_refs == 0;
+    if (free_slot) {
+        for (tm_apc_slot **pp = &g_apc_queues; *pp; pp = &(*pp)->next)
+            if (*pp == s) { *pp = s->next; break; }
+    }
+    tm_sync_unlock();
+    if (free_slot) free(s);
+}
+
+/* Caller holds tm_sync_lock. */
+int tm_apc_pending_locked(void) {
+    tm_apc_slot *s = tm_apc_find(tm_thread_id(), 0);
+    return s && s->head != s->tail;
+}
+
+static int tm_apc_enqueue(uint32_t tid, const tm_apc_t *a, int require_active) {
+    if (!a->cb) return 0;
+    tm_sync_lock();
+    /* QueueUserAPC (require_active) checks liveness under the same sync lock
+     * that thread_finish() uses to mark the thread finished and clean it up. */
+    if (require_active && !tm_thread_is_active_tid(tid)) {
+        tm_sync_unlock();
+        return 0;
+    }
+    tm_apc_slot *s = tm_apc_find(tid, 1);
+    int next = (s->tail + 1) % TM_MAX_APC;
+    if (next == s->head) {
+        tm_sync_unlock();
+        TM_WARN("APC queue full tid=%u", tid);
+        return 0;
+    }
+    s->q[s->tail] = *a;
+    s->tail = next;
+    tm_sync_wake(&s->wake_key);
+    tm_sync_unlock();
+    return 1;
+}
 
 static void tm_apc_queue(uint32_t cb, uint32_t err, uint32_t nbytes, uint32_t ov) {
-    if (!cb) return;
-    int next = (t_apc_tail + 1) % TM_MAX_APC;
-    if (next == t_apc_head) { TM_WARN("APC queue full"); return; }
-    t_apc[t_apc_tail] = (tm_apc_t){ cb, err, nbytes, ov };
-    t_apc_tail = next;
+    tm_apc_t a = { cb, 3, { err, nbytes, ov } };
+    tm_apc_enqueue(tm_thread_id(), &a, 0);
+}
+
+/* QueueUserAPC: callback takes one ULONG_PTR parameter. */
+int tm_apc_queue_user(uint32_t tid, uint32_t cb, uint32_t param) {
+    if (!tid) return 0;
+    tm_apc_t a = { cb, 1, { param, 0, 0 } };
+    return tm_apc_enqueue(tid, &a, 1);
+}
+
+/* Drop a finished thread's queued APCs and retire its slot. Called by
+ * thread.c after the guest thread has unwound all waits, without tm_sync_lock
+ * held. Slots still referenced by an active wait are only marked closed; the
+ * last tm_apc_wait_key_release() removes and frees them. */
+void tm_apc_cleanup_thread(uint32_t tid) {
+    if (!tid) return;
+    tm_sync_lock();
+    /* Retire only a finished thread. Cleaning a live thread would close its
+     * slot while a waiter still uses wake_key and let enqueue create a new
+     * slot whose wake_key cannot wake the existing waiter. */
+    if (tm_thread_is_active_tid(tid)) {
+        tm_sync_unlock();
+        return;
+    }
+    tm_apc_slot *to_free = NULL;
+    tm_apc_slot **free_tail = &to_free;
+    for (tm_apc_slot **pp = &g_apc_queues; *pp;) {
+        tm_apc_slot *s = *pp;
+        if (s->tid != tid) { pp = &s->next; continue; }
+        s->head = s->tail = 0;
+        s->closed = 1;
+        tm_sync_wake(&s->wake_key);
+        if (s->wait_refs == 0) {
+            *pp = s->next;
+            s->next = NULL;
+            *free_tail = s;
+            free_tail = &s->next;
+        } else {
+            pp = &s->next;
+        }
+    }
+    tm_sync_unlock();
+    while (to_free) {
+        tm_apc_slot *next = to_free->next;
+        free(to_free);
+        to_free = next;
+    }
 }
 
 int tm_apc_drain(void) {
     int ran = 0;
-    while (t_apc_head != t_apc_tail) {
-        tm_apc_t a = t_apc[t_apc_head];
-        t_apc_head = (t_apc_head + 1) % TM_MAX_APC;
-        tm_call_guest(a.cb, 3, a.err, a.nbytes, a.ov);
+    for (;;) {
+        tm_apc_t a;
+        tm_sync_lock();
+        tm_apc_slot *s = tm_apc_find(tm_thread_id(), 0);
+        int has = s && s->head != s->tail;
+        if (has) {
+            a = s->q[s->head];
+            s->head = (s->head + 1) % TM_MAX_APC;
+        }
+        tm_sync_unlock();
+        if (!has) break;
+        TM_INFO("APC run tid=%u cb=%08X nargs=%d a0=%08X a1=%08X a2=%08X",
+                tm_thread_id(), a.cb, a.nargs, a.args[0], a.args[1], a.args[2]);
+        tm_call_guest(a.cb, a.nargs, a.args[0], a.args[1], a.args[2]);
         ran = 1;
     }
     return ran;
@@ -518,6 +650,7 @@ static void shim_ReadFileEx(void) {
     }
     if(r<(ssize_t)n) TM_WARN("ReadFileEx short %s off %lld n %u r %zd from %08X",f->path,(long long)off,n,r,g_cur_func); uint32_t err = (r == 0 && n > 0) ? 38u : 0u; /* ERROR_HANDLE_EOF if 0 bytes */
     ov_complete(ov, err ? 0xC0000011u : 0u, (uint32_t)r);
+    TM_WARN("ReadFileEx tid=%u cb=%08X ov=%08X ev=%08X buf=%08X", tm_thread_id(), cb, ov, rd32(ov + 16), buf);
     tm_apc_queue(cb, err, (uint32_t)r, ov);
     tm_set_last_error(0);
     RET(1, 5);

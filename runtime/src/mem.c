@@ -204,8 +204,9 @@ out:
 }
 
 int tm_vm_query(uint32_t addr, uint32_t mbi) {
-    pthread_mutex_lock(&vm_mu);
     uint32_t p = addr / GPAGE;
+    if (p >= NPAGES) return 0;
+    pthread_mutex_lock(&vm_mu);
     uint8_t st = pg_state[p];
     uint32_t base = pg_base[p];
     uint8_t prot = pg_prot[p];

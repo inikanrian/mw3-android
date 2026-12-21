@@ -25,6 +25,7 @@ struct tm_thread {
     uint32_t stack_lo, stack_hi;
     uint32_t start, param;
     uint32_t exit_code;       /* STILL_ACTIVE = 259 */
+    int finished;             /* set once thread_main is leaving (atomic) */
     int suspended;
     int priority;
     jmp_buf exit_jmp;
@@ -44,6 +45,8 @@ static __thread tm_thread *t_self;
 static uint32_t g_peb;
 static uint32_t g_next_tid = 0x1004;
 static pthread_mutex_t g_tid_mu = PTHREAD_MUTEX_INITIALIZER;
+/* Lock order: tm_machine_lock -> tm_sync_lock -> g_tid_mu. Never take
+ * tm_sync_lock (or anything that can take it) while holding g_tid_mu. */
 #define MAX_THREADS 1024
 static tm_thread *g_threads[MAX_THREADS];
 
@@ -130,12 +133,34 @@ uint32_t tm_thread_lookup_tid(uint32_t tid, tm_thread **out) {
     return 0;
 }
 
+int tm_thread_is_active_tid(uint32_t tid) {
+    if (!tid) return 0;
+    int active = 0;
+    pthread_mutex_lock(&g_tid_mu);
+    /* A finished thread's registry entry can outlive it; do not let it hide a
+     * newer thread that reused the same TID. */
+    for (int i = 0; i < MAX_THREADS; i++) {
+        if (g_threads[i] && g_threads[i]->tid == tid &&
+            !__atomic_load_n(&g_threads[i]->finished, __ATOMIC_ACQUIRE)) {
+            active = 1;
+            break;
+        }
+    }
+    pthread_mutex_unlock(&g_tid_mu);
+    return active;
+}
+
+void tm_apc_cleanup_thread(uint32_t tid);
 static void thread_finish(tm_thread *t, uint32_t code) {
     tm_sync_lock();
     t->exit_code = code;
+    __atomic_store_n(&t->finished, 1, __ATOMIC_RELEASE);
     t->obj.signaled = 1;
     tm_sync_wake(&t->obj);
     tm_sync_unlock();
+    /* Drop the sync mutex first: cleanup acquires it itself and g_sync_mu is
+     * non-recursive. The finished flag stops new QueueUserAPC calls first. */
+    tm_apc_cleanup_thread(t->tid);
 }
 
 extern int tm_machine_held(void);

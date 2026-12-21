@@ -145,7 +145,13 @@ static void shim_MulDiv(void) {
 static void shim_FlushInstructionCache(void) { RET(1, 3); }
 static void shim_GlobalFree(void) { RET(0, 1); }
 static void shim_SetHandleInformation(void) { RET(1, 3); }
-static void shim_QueueUserAPC(void) { RET(1, 3); }
+uint32_t tm_thread_handle_tid(uint32_t h);
+int tm_thread_is_active_tid(uint32_t tid);
+int tm_apc_queue_user(uint32_t tid, uint32_t cb, uint32_t param);
+static void shim_QueueUserAPC(void) {
+    uint32_t tid = tm_thread_handle_tid(ARG(1));
+    RET(tid && tm_thread_is_active_tid(tid) && tm_apc_queue_user(tid, ARG(0), ARG(2)), 3);
+}
 static void shim_SearchPathA(void) { RET(0, 6); }
 static void shim_OpenSemaphoreA(void) { RET(0, 3); }
 static void shim_FileTimeToDosDateTime(void) {
