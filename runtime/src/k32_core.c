@@ -522,7 +522,7 @@ static void shim_CreateSemaphoreExW(void) { char n[256]; RET(create_named(ARG(3)
 static void shim_SetEvent(void) {
     tm_object *o = tm_handle_get(ARG(0), TMO_EVENT);
     if (!o) { tm_set_last_error(ERROR_INVALID_HANDLE); RET(0, 1); }
-    tm_sync_lock(); o->signaled = 1; tm_sync_wake(o); tm_sync_unlock();
+    TM_INFO("SetEvent h=%X", ARG(0)); tm_sync_lock(); o->signaled = 1; tm_sync_wake(o); tm_sync_unlock();
     RET(1, 1);
 }
 static void shim_ResetEvent(void) {
@@ -795,7 +795,7 @@ static void shim_InterlockedCompareExchange(void) {
 /* ------------------------------------------------------------ threads */
 static void shim_CreateThread(void) {
     uint32_t tid = 0;
-    uint32_t h = tm_create_thread(ARG(1), ARG(2), ARG(3), ARG(4), &tid);
+    uint32_t h = tm_create_thread(ARG(1), ARG(2), ARG(3), ARG(4) & ~4u, &tid);
     if (ARG(5)) wr32(ARG(5), tid);
     TM_INFO("CreateThread(start %08X, param %08X, flags %X) -> handle %08X tid %u", ARG(2), ARG(3), ARG(4), h, tid);
     RET(h, 6);
