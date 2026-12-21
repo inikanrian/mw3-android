@@ -464,7 +464,7 @@ static void sm_m2(void){ TM_INFO("steam method 2 arg1=%08X",ARG(1)); uint32_t o=
 static void sm_m3(void){ TM_INFO("steam method 3"); RET(1700000000,1); }
 static void sm_m6(void){ TM_INFO("steam method 6"); RET(sm_buf(),5); }
 static void sm_m7(void){ TM_INFO("steam method 7"); RET(sm_buf(),3); }
-static void sm_m10(void){ TM_INFO("steam method 10"); if(ARG(2))wr32(ARG(2),0); RET(0,2); }
+static void sm_m10(void){ TM_INFO("steam method 10"); RET(0,2); }
 static void sm_m11(void){ TM_INFO("steam method 11"); RET(sm_buf(),3); }
 static void sm_m12(void){ TM_INFO("steam method 12"); RET(sm_buf(),2); }
 static void sm_m13(void){ TM_INFO("steam method 13"); RET(sm_buf(),6); }
