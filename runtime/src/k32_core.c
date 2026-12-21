@@ -623,12 +623,12 @@ uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms) 
 
 static void shim_WaitForSingleObject(void) {
     uint32_t h = ARG(0);
-    static int wl; if (wl++<60) TM_INFO("Wait h=%X ms=%u", h, ARG(1));
+    if (ARG(1)>10) TM_INFO("Wait h=%X ms=%u", h, ARG(1));
     RET(tm_wait_multiple(1, &h, 0, ARG(1)), 2);
 }
 static void shim_WaitForSingleObjectEx(void) {
     uint32_t h = ARG(0);
-    TM_INFO("WaitEx h=%X ms=%u", h, ARG(1)); RET(tm_wait_multiple(1, &h, 0, ARG(1)), 3);
+    if (ARG(1)>10) TM_INFO("WaitEx h=%X ms=%u", h, ARG(1)); RET(tm_wait_multiple(1, &h, 0, ARG(1)), 3);
 }
 static void shim_WaitForMultipleObjects(void) {
     uint32_t n = ARG(0), arr = ARG(1), hs[64];
