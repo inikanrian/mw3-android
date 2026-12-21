@@ -125,7 +125,7 @@ static void shim___getmainargs(void) {
     const char *extra = getenv("TM_CMDLINE");
     uint32_t args_va[32];
     int argc = 0;
-    args_va[argc++] = tm_gstrdup("C:\\Dishonored\\Binaries\\Win32\\Dishonored.exe");
+    args_va[argc++] = tm_gstrdup("C:\\MW3\\iw5sp.exe");
     if (extra && *extra) {
         const char *p = extra;
         while (*p && argc < 31) {
@@ -958,7 +958,7 @@ static FILE *crt_fopen_impl(const char *wpath, const char *mode) {
     if (!m[0]) strcpy(m, "rb");
     if (creating) ensure_parent_dirs(host);
     FILE *f = fopen(host, m);
-    if (!f) set_crt_errno(errno);
+    if (!f) { TM_INFO("fopen FAIL %s -> %s", wpath, host); set_crt_errno(errno); }
     return f;
 }
 static void shim_fopen(void)   { RETC(fp_alloc(crt_fopen_impl(ARGS(0), ARGS(1)))); }
@@ -1152,7 +1152,7 @@ static void shim__mkdir(void) {
 }
 static void shim__getcwd(void) {
     uint32_t buf = ARG(0), sz = ARG(1);
-    const char *cwd = "C:\\Dishonored\\Binaries\\Win32";
+    const char *cwd = "C:\\MW3";
     if (!buf) RETC(tm_gstrdup(cwd));
     snprintf((char *)G2H(buf), sz, "%s", cwd);
     RETC(buf);
@@ -1765,7 +1765,7 @@ static void shim__fullpath(void) {
     if (!rel) RETC(0);
     char tmp[1024];
     if (rel[0] && rel[1] == ':') snprintf(tmp, sizeof tmp, "%s", rel);
-    else snprintf(tmp, sizeof tmp, "C:\\BFBC2\\%s", rel);
+    else snprintf(tmp, sizeof tmp, "C:\\MW3\\%s", rel);
     if (!dst) { dst = tm_gstrdup(tmp); RETC(dst); }
     if (maxl) { snprintf((char *)G2H(dst), maxl, "%s", tmp); }
     RETC(dst);
@@ -2026,14 +2026,14 @@ void fc2_msvcrt_register(void) {
     g_commode_va = tm_galloc(4); wr32(g_commode_va, 0);
     const char *extra_cmd = getenv("TM_CMDLINE");
     char cmd_buf[1024];
-    snprintf(cmd_buf, sizeof cmd_buf, "\"C:\\BFBC2\\iw5sp.exe\"%s%s",
+    snprintf(cmd_buf, sizeof cmd_buf, "\"C:\\MW3\\iw5sp.exe\"%s%s",
              (extra_cmd && *extra_cmd) ? " " : "", (extra_cmd && *extra_cmd) ? extra_cmd : "");
     g_acmdln_va = tm_galloc(4); wr32(g_acmdln_va, tm_gstrdup(cmd_buf));
     g_adjust_fdiv_va = tm_galloc(4); wr32(g_adjust_fdiv_va, 0);
     g_sys_nerr_va = tm_galloc(4); wr32(g_sys_nerr_va, 43);
     uint32_t huge_va = tm_galloc(8); double huge_val = HUGE_VAL; memcpy(G2H(huge_va), &huge_val, 8);
     uint32_t argc_va = tm_galloc(4); wr32(argc_va, 1);
-    uint32_t argv_arr = tm_galloc(8); wr32(argv_arr, tm_gstrdup("C:\\BFBC2\\iw5sp.exe")); wr32(argv_arr + 4, 0);
+    uint32_t argv_arr = tm_galloc(8); wr32(argv_arr, tm_gstrdup("C:\\MW3\\iw5sp.exe")); wr32(argv_arr + 4, 0);
     uint32_t argv_va = tm_galloc(4); wr32(argv_va, argv_arr);
     uint32_t mb_cur_max_va = tm_galloc(4); wr32(mb_cur_max_va, 1);
     uint32_t tz_va = tm_galloc(4); wr32(tz_va, 0);

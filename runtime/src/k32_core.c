@@ -37,8 +37,8 @@ int tm_tls_set(uint32_t i, uint32_t v);
 
 /* ------------------------------------------------------------ process/module */
 static uint32_t g_cmdline_a, g_cmdline_w;
-static const char *g_cmdline = "\"C:\\BFBC2\\iw5sp.exe\"";
-const char *g_win_game_dir = "C:\\BFBC2";
+static const char *g_cmdline = "\"C:\\MW3\\iw5sp.exe\"";
+const char *g_win_game_dir = "C:\\MW3";
 
 static void ensure_cmdline(void) {
     if (!g_cmdline_a) {
@@ -101,12 +101,12 @@ static void shim_GetModuleHandleExW(void) {
     RET(h != 0, 3);
 }
 
-static const char *exe_win_path(void) { return "C:\\BFBC2\\iw5sp.exe"; }
+static const char *exe_win_path(void) { return "C:\\MW3\\iw5sp.exe"; }
 
 static const char *mod_win_path(uint32_t h, char *tmp, size_t cap) {
     if (!h || h == g_image.image_base) return exe_win_path();
     const char *ld = tm_loaded_module_name(h);
-    if (ld) { snprintf(tmp, cap, "C:\\BFBC2\\%s", ld); return tmp; }
+    if (ld) { snprintf(tmp, cap, "C:\\MW3\\%s", ld); return tmp; }
     return tm_module_name(h);
 }
 

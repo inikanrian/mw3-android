@@ -167,7 +167,7 @@ static void shim_EnumProcessModules(void) {
 }
 static void shim_GetModuleFileNameExA(void) {
     uint32_t buf = ARG(2), cap = ARG(3);
-    const char *s = "C:\\BFBC2\\iw5sp.exe";
+    const char *s = "C:\\MW3\\iw5sp.exe";
     uint32_t n = (uint32_t)strlen(s);
     if (buf && cap) {
         if (n >= cap) n = cap - 1;

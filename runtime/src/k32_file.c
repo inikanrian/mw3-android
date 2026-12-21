@@ -26,7 +26,7 @@
 #include <time.h>
 
 char g_game_dir[1024], g_user_dir[1024], g_temp_dir[1024];
-static char g_cwd_win[512] = "C:\\BFBC2";
+static char g_cwd_win[512] = "C:\\MW3";
 
 static void mkdirs_all(const char *dir) {
     char tmp[2048];
@@ -42,7 +42,7 @@ void tm_path_set_roots(const char *game, const char *user, const char *temp) {
     mkdirs_all(g_user_dir);
     mkdirs_all(g_temp_dir);
     char d[2048];
-    snprintf(d, sizeof d, "%s/Users/Player/Documents/BFBC2", g_user_dir); mkdirs_all(d);
+    snprintf(d, sizeof d, "%s/Users/Player/Documents/MW3", g_user_dir); mkdirs_all(d);
     snprintf(d, sizeof d, "%s/Users/Player/AppData/Local", g_user_dir); mkdirs_all(d);
     snprintf(d, sizeof d, "%s/Users/Player/AppData/Roaming", g_user_dir); mkdirs_all(d);
     snprintf(d, sizeof d, "%s/ProgramData", g_user_dir); mkdirs_all(d);
@@ -120,8 +120,8 @@ int tm_path_to_host(const char *winpath, char *out, size_t cap) {
     for (char *c = rest; *c; c++) if (*c == '\\') *c = '/';
     char host[2048];
     size_t root_len;
-    const char *gamew = "/BFBC2";
-    const char *savew = "/Users/Player/Documents/BFBC2";
+    const char *gamew = "/MW3";
+    const char *savew = "/Users/Player/Documents/MW3";
     const char *saves_env = getenv("BFBC2_SAVES_DIR");
     if (norm[0] == 'C' && prefix_ci(rest, gamew)) {
         /* Check writable CoW overlay first (allows INI/log writes on read-only game dirs) */
