@@ -229,7 +229,8 @@ void tm_eh_raise(uint32_t obj, uint32_t ti, uint32_t from) {
         if (!fi) continue;
         int32_t st = (int32_t)rd32(rn + 12);
         uint32_t ntry = rd32(fi + 12), ptry = rd32(fi + 16);
-        TM_INFO("eh fi=%08X ntry=%u", fi, ntry);
+        TM_INFO("eh fi=%08X ntry=%u fiwords: %08X %08X %08X %08X %08X %08X %08X %08X", fi, ntry, rd32(fi), rd32(fi+4), rd32(fi+8), rd32(fi+12), rd32(fi+16), rd32(fi+20), rd32(fi+24), rd32(fi+28));
+        if (ntry > 64) continue;
         for (uint32_t t = 0; t < ntry; t++) {
             uint32_t e = ptry + 20 * t;
             int32_t lo = (int32_t)rd32(e), hi = (int32_t)rd32(e + 4);
