@@ -257,8 +257,8 @@ static void shim_RaiseException(void) {
     if (ARG(0) == 0xE06D7363u && ARG(2) >= 3 && ARG(3)) {
         uint32_t a = ARG(3);
         TM_INFO("EXC raw: %08X %08X %08X", rd32(a), rd32(a + 4), rd32(a + 8));
-        uint32_t ranges[][2] = {{0x006F6100,0x006F61C0},{0x006CDCC0,0x006CDD40},{0x007E1500,0x007E1600},{0x007E17C0,0x007E1880}};
-        for (int r = 0; r < 4; r++) for (uint32_t p = ranges[r][0]; p < ranges[r][1]; p += 16)
+        uint32_t ranges[][2] = {{0x006F6100,0x006F61C0},{0x006CDCC0,0x006CDD40},{0x007E1500,0x007E1600},{0x007E1680,0x007E1800},{0x007E1B40,0x007E1C00}};
+        for (int r = 0; r < 5; r++) for (uint32_t p = ranges[r][0]; p < ranges[r][1]; p += 16)
             TM_INFO("DUMP %08X: %08X %08X %08X %08X", p, rd32(p), rd32(p+4), rd32(p+8), rd32(p+12));
         for (uint32_t p = 0x007E1B00; p < 0x007E1B40; p += 16)
             TM_INFO("CODE %08X: %08X %08X %08X %08X", p, rd32(p), rd32(p + 4), rd32(p + 8), rd32(p + 12));
