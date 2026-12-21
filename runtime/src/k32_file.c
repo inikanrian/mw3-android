@@ -67,6 +67,11 @@ void tm_path_set_roots(const char *game, const char *user, const char *temp) {
     snprintf(d, sizeof d, "%s/overlay", g_user_dir); mkdirs_all(d);
     const char *saves_env = getenv("BFBC2_SAVES_DIR");
     if (saves_env && *saves_env) mkdirs_all(saves_env);
+    { char p[2048]; struct stat st;
+      snprintf(p,sizeof p,"%s/localization.txt",g_game_dir);
+      if(stat(p,&st)!=0){ FILE *f=fopen(p,"w"); if(f){ fputs("english\n",f); fclose(f); TM_INFO("created localization.txt"); } }
+      snprintf(p,sizeof p,"%s/steam_appid.txt",g_game_dir);
+      if(stat(p,&st)!=0){ FILE *f=fopen(p,"w"); if(f){ fputs("115300\n",f); fclose(f); } } }
     TM_INFO("roots game=%s user=%s", g_game_dir, g_user_dir);
     { const char *chk[]={"localization.txt","iw5sp.exe","main","zone",0};
       for(int i=0;chk[i];i++){ char p[2048]; struct stat st; snprintf(p,sizeof p,"%s/%s",g_game_dir,chk[i]);

@@ -51,8 +51,9 @@ final class GameImporter {
         if (l.startsWith("redist/") || l.startsWith("_commonredist/")
                 || l.startsWith("support/") || l.startsWith("install/") || l.startsWith("pb/")) return false;
         if (!l.contains("/")) {
-            return l.equals("bfbc2game.exe") || l.equals("installationdata.xml")
-                    || l.equals("dfe") || l.equals("sro") || l.endsWith(".dll") || l.endsWith(".ini");
+            return l.equals("bfbc2game.exe") || l.equals("iw5sp.exe") || l.equals("installationdata.xml")
+                    || l.equals("dfe") || l.equals("sro") || l.endsWith(".dll") || l.endsWith(".ini")
+                    || l.endsWith(".txt") || l.endsWith(".cfg");
         }
         return l.startsWith("main/") || l.startsWith("zone/") || l.startsWith("players/") || l.startsWith("dist/") || l.startsWith("package/") || l.startsWith("output/");
     }
@@ -211,7 +212,7 @@ final class GameImporter {
         while (true) {
             String first = s.contains("/") ? s.substring(0, s.indexOf('/')) : s;
             String l = first.toLowerCase(Locale.ROOT);
-            if (l.equals("bfbc2game.exe") || l.equals("installationdata.xml")
+            if (l.equals("bfbc2game.exe") || l.equals("iw5sp.exe") || l.equals("localization.txt") || l.equals("installationdata.xml")
                     || l.equals("main") || l.equals("zone") || l.equals("players") || l.equals("dist") || l.equals("package") || l.equals("output")
                     || l.equals("dfe") || l.equals("sro")) return s;
             if (!s.contains("/")) return null;
