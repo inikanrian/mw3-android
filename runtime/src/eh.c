@@ -221,6 +221,21 @@ void tm_eh_raise(uint32_t obj, uint32_t ti, uint32_t from) {
     uint32_t teb = tm_thread_teb();
     TM_INFO("eh raise obj=%08X ti=%08X cta=%08X ntypes=%u type=%s teb=%08X rn=%08X", obj, ti, cta, ntypes, tname, teb, teb?rd32(teb):0);
     if (!teb) return;
+    {   /* SEH dispatch: handler thunk jmp [frame+8] */
+        uint32_t rec = tm_galloc(0x50), ctx = tm_galloc(0x2CC);
+        memset(G2H(rec), 0, 0x50); memset(G2H(ctx), 0, 0x2CC);
+        wr32(rec, 0xE06D7363u); wr32(rec+4, 1); wr32(rec+12, from); wr32(rec+16, 3);
+        wr32(rec+20, 0x91930520u); wr32(rec+24, ti); wr32(rec+28, obj);
+        wr32(ctx+0xB4, g_ebp); wr32(ctx+0xB8, from); wr32(ctx+0xC4, g_esp);
+        for (uint32_t rn = rd32(teb); rn && rn != 0xFFFFFFFFu; rn = rd32(rn)) {
+            uint32_t h = rd32(rn+4), fn = rd32(rn+8);
+            if (rd32(h) != 0x0824448Bu) continue;
+            TM_INFO("eh dispatch rn=%08X fn=%08X", rn, fn);
+            uint32_t disp = tm_call_guest(fn, 4, rec, rn, ctx, 0);
+            TM_INFO("eh dispatch fn=%08X disposition=%u", fn, disp);
+            if (disp == 0) return;
+        }
+    }
     for (uint32_t rn = rd32(teb); rn && rn != 0xFFFFFFFFu; rn = rd32(rn)) {
         uint32_t fi = rd32(rn + 8);
         if (!(fi >= g_image.image_base && fi < g_image.image_base + g_image.size_of_image)) fi = thunk_funcinfo(rd32(rn + 4));
