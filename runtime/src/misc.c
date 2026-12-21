@@ -435,6 +435,7 @@ static void shim_GetSaveFileNameW(void) { RET(0, 1); }
 static void shim_CommDlgExtendedError(void) { RET(0, 0); }
 
 /* ------------------------------------------------------------ Steamworks (cdecl) */
+static uint32_t steam_obj(void);
 static void shim_SteamAPI_Init(void) { TM_INFO("SteamAPI_Init called"); RETC(1); }
 static void shim_SteamAPI_IsSteamRunning(void) { RETC(1); }
 static void shim_SteamAPI_Shutdown(void) { RETC(0); }
@@ -445,8 +446,39 @@ static void shim_SteamAPI_RegisterCallResult(void) { RETC(0); }
 static void shim_SteamAPI_UnregisterCallResult(void) { RETC(0); }
 static void shim_SteamAPI_GetHSteamUser(void) { RETC(0); }
 static void shim_SteamAPI_GetHSteamPipe(void) { RETC(0); }
-static void shim_SteamInternal_CreateInterface(void) { TM_INFO("CreateInterface %s", ARGS(0)?ARGS(0):"?"); RETC(0); }
+static void shim_SteamInternal_CreateInterface(void) { TM_INFO("CreateInterface %s", ARGS(0)?ARGS(0):"?"); RETC(steam_obj()); }
 
+
+/* fake Steam interface object */
+#define SM(n,r) static void sm_##n(void){ RET(r,n); }
+SM(1,0) SM(2,0) SM(3,0) SM(4,0) SM(5,0) SM(6,0)
+static void sm_country(void){ static uint32_t v; if(!v)v=tm_gstrdup("US"); RET(v,1); }
+static void sm_lang(void){ static uint32_t v; if(!v)v=tm_gstrdup("english"); RET(v,1); }
+static void sm_batt(void){ RET(100,1); }
+static void sm_appid(void){ RET(24960,1); }
+static void sm_imgsize(void){ if(ARG(2))wr32(ARG(2),0); if(ARG(3))wr32(ARG(3),0); RET(0,4); }
+static tm_shim_fn steam_methods[]={
+ sm_1,sm_1,sm_1,sm_1,sm_country,sm_imgsize,sm_5,sm_3,
+ sm_batt,sm_appid,sm_2,sm_3,sm_2,sm_6,sm_1,sm_1,
+ sm_2,sm_1,sm_1,sm_2,sm_6,sm_1,sm_3,sm_lang,
+ sm_1,sm_1,sm_1,sm_1,sm_1,sm_1,sm_1,sm_1};
+static const char *steam_names[]={
+ "GetSecondsSinceAppActive","GetSecondsSinceComputerActive","GetConnectedUniverse","GetServerRealTime",
+ "GetIPCountry","GetImageSize","GetImageRGBA","GetCSERIPPort","GetCurrentBatteryPower","GetAppID",
+ "SetOverlayNotificationPosition","IsAPICallCompleted","GetAPICallFailureReason","GetAPICallResult",
+ "RunFrame","GetIPCCallCount","SetWarningMessageHook","IsOverlayEnabled","BOverlayNeedsPresent",
+ "CheckFileSignature","ShowGamepadTextInput","GetEnteredGamepadTextLength","GetEnteredGamepadTextInput",
+ "GetSteamUILanguage","m24","m25","m26","m27","m28","m29","m30","m31"};
+static tm_com_class c_steam={"ISteamUtils",32,steam_methods,steam_names,0x53545554,0,0};
+static uint32_t steam_obj(void){ static uint32_t o; if(!o)o=tm_com_new(&c_steam,NULL); return o; }
+static void shim_SteamUtils(void){ RETC(steam_obj()); }
+static void shim_SteamUser(void){ RETC(steam_obj()); }
+static void shim_SteamFriends(void){ RETC(steam_obj()); }
+static void shim_SteamApps(void){ RETC(steam_obj()); }
+static void shim_SteamNetworking(void){ RETC(steam_obj()); }
+static void shim_SteamMatchmaking(void){ RETC(steam_obj()); }
+static void shim_SteamRemoteStorage(void){ RETC(steam_obj()); }
+static void shim_SteamUserStats(void){ RETC(steam_obj()); }
 /* ------------------------------------------------------------ OpenVR (cdecl) */
 static void shim_VR_IsHmdPresent(void) { RETC(0); }
 static void shim_VR_IsRuntimeInstalled(void) { RETC(0); }
@@ -483,7 +515,7 @@ static const tm_shim_def misc_shims[] = {
 #define ST(n) TM_SHIM("steam_api.dll", n)
     ST(SteamAPI_Init), ST(SteamAPI_IsSteamRunning), ST(SteamAPI_Shutdown), ST(SteamAPI_RunCallbacks),
     ST(SteamAPI_RegisterCallback), ST(SteamAPI_UnregisterCallback), ST(SteamAPI_RegisterCallResult),
-    ST(SteamAPI_UnregisterCallResult), ST(SteamAPI_GetHSteamUser), ST(SteamAPI_GetHSteamPipe), ST(SteamInternal_CreateInterface),
+    ST(SteamAPI_UnregisterCallResult), ST(SteamAPI_GetHSteamUser), ST(SteamAPI_GetHSteamPipe), ST(SteamInternal_CreateInterface), ST(SteamUtils), ST(SteamUser), ST(SteamFriends), ST(SteamApps), ST(SteamNetworking), ST(SteamMatchmaking), ST(SteamRemoteStorage), ST(SteamUserStats),
 #undef ST
 #define VR(n) TM_SHIM("openvr_api.dll", n)
     VR(VR_IsHmdPresent), VR(VR_IsRuntimeInstalled), VR(VR_InitInternal), VR(VR_ShutdownInternal), VR(VR_GetInitToken),
