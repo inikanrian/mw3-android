@@ -366,9 +366,9 @@ static uint64_t guest_uptime_ns(void) {
     return now - origin;
 }
 uint32_t tm_guest_tick_ms(void) { return (uint32_t)(guest_uptime_ns() / 1000000ull); }   /* what GetTickCount returns */
-static void shim_QueryPerformanceCounter(void) { uint64_t t = guest_uptime_ns() / 100; memcpy(G2H(ARG(0)), &t, 8); RET(1, 1); }
+static void shim_QueryPerformanceCounter(void) { static int qc; if (++qc%200000==0) TM_INFO("QPC loop tid=%u n=%d", tm_thread_id(), qc); uint64_t t = guest_uptime_ns() / 100; memcpy(G2H(ARG(0)), &t, 8); RET(1, 1); }
 static void shim_QueryPerformanceFrequency(void) { uint64_t f = 10000000ull; memcpy(G2H(ARG(0)), &f, 8); RET(1, 1); }
-static void shim_GetTickCount(void) { RET((uint32_t)(guest_uptime_ns() / 1000000ull), 0); }
+static void shim_GetTickCount(void) { static int tc; if (++tc%200000==0) TM_INFO("Tick loop tid=%u n=%d", tm_thread_id(), tc); RET((uint32_t)(guest_uptime_ns() / 1000000ull), 0); }
 static void shim_GetTickCount64(void) { RET64(guest_uptime_ns() / 1000000ull, 0); }
 static void shim_timeGetTime(void) { RET((uint32_t)(guest_uptime_ns() / 1000000ull), 0); }
 static void shim_timeBeginPeriod(void) { RET(0, 1); }
@@ -621,7 +621,7 @@ uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms) 
     return result;
 }
 
-static void shim_WaitForSingleObject(void) { if (ARG(0)==0x1CC) { TM_INFO("Wait1CC bypass tid=%u", tm_thread_id()); RET(0, 2); } if (ARG(0)==0x124) { static int b124; if (b124++<5) TM_INFO("Wait124 bypass tid=%u", tm_thread_id()); RET(0, 2); }
+static void shim_WaitForSingleObject(void) {
     uint32_t h = ARG(0);
     if (ARG(1)>10) TM_INFO("Wait h=%X ms=%u tid=%u", h, ARG(1), tm_thread_id());
     RET(tm_wait_multiple(1, &h, 0, (h==0x1CC && ARG(1)>3000) ? 3000 : ARG(1)), 2);
@@ -809,7 +809,7 @@ static void shim_SuspendThread(void) {
 static void shim_GetExitCodeThread(void) { int ok; uint32_t c = tm_thread_exit_code(ARG(0), &ok); if (ok && ARG(1)) wr32(ARG(1), c); RET(ok, 2); }
 static void shim_GetThreadId(void) { RET(tm_thread_handle_tid(ARG(0)), 1); }
 static void shim_Sleep(void) {
-    uint32_t ms = ARG(0); if (ms>10) TM_INFO("Sleep ms=%u", ms);
+    uint32_t ms = ARG(0); static int sc; if (ms>10 || ++sc%1000==0) TM_INFO("Sleep ms=%u tid=%u n=%d", ms, tm_thread_id(), sc);
     int held = tm_machine_held();
     if (ms == 0) { if (held) tm_machine_yield(); else sched_yield(); RET(0, 1); }
     if (held) tm_machine_unlock();
