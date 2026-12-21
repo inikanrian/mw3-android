@@ -497,7 +497,7 @@ static uint32_t create_named(const char *name, int kind, int manual, int initial
     return h;
 }
 
-static void shim_CreateEventA(void) { RET(create_named(ARGS(3), TMO_EVENT, ARG(1) != 0, ARG(2) != 0, 0, 0), 4); }
+static void shim_CreateEventA(void) { uint32_t h=create_named(ARGS(3), TMO_EVENT, ARG(1) != 0, ARG(2) != 0, 0, 0); TM_INFO("CreateEventA -> %X manual=%u init=%u", h, ARG(1), ARG(2)); RET(h, 4); }
 static void shim_CreateEventW(void) { char n[256]; RET(create_named(ARG(3) ? tm_w2u(ARG(3), n, sizeof n) : NULL, TMO_EVENT, ARG(1) != 0, ARG(2) != 0, 0, 0), 4); }
 static void shim_OpenEventW(void) { char n[256]; uint32_t h = named_lookup(tm_w2u(ARG(2), n, sizeof n)); if (!h) tm_set_last_error(2); RET(h ? tm_handle_dup(h) : 0, 3); }
 static void shim_CreateMutexA(void) {
@@ -633,7 +633,7 @@ static void shim_WaitForSingleObjectEx(void) {
 static void shim_WaitForMultipleObjects(void) {
     uint32_t n = ARG(0), arr = ARG(1), hs[64];
     for (uint32_t i = 0; i < n && i < 64; i++) hs[i] = rd32(arr + 4 * i);
-    RET(tm_wait_multiple(n, hs, ARG(2) != 0, ARG(3)), 4);
+    TM_INFO("WaitMultiple n=%u h0=%X ms=%u", n, n?hs[0]:0, ARG(3)); RET(tm_wait_multiple(n, hs, ARG(2) != 0, ARG(3)), 4);
 }
 
 static void shim_CloseHandle(void) {
