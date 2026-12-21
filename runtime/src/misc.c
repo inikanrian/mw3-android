@@ -594,7 +594,7 @@ static void gen2_RegQueryInfoKeyA(void){ RET(2,12); }
 static void gen2_InitializeSecurityDescriptor(void){ RET(1,2); }
 static void gen2_SetSecurityDescriptorDacl(void){ RET(1,4); }
 static void gen2_StringFromGUID2(void){ RET(0,3); }
-static void gen2_SteamAPI_RestartAppIfNecessary(void){ RET(0,1); }
+static void gen2_SteamAPI_RestartAppIfNecessary(void){ RETC(0); }
 static void gen2_GetSystemDirectoryW(void){ const char*t="C:\\Windows\\System32"; if(ARG(0)){int i;for(i=0;t[i];i++)wr16(ARG(0)+i*2,t[i]);wr16(ARG(0)+i*2,0);} RET(19,2); }
 static void gen2_GetWindowsDirectoryW(void){ const char*t="C:\\Windows\\System32"; if(ARG(0)){int i;for(i=0;t[i];i++)wr16(ARG(0)+i*2,t[i]);wr16(ARG(0)+i*2,0);} RET(19,2); }
 static const tm_shim_def misc_shims[] = {
