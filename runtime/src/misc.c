@@ -810,7 +810,7 @@ static void gen__AIL_stream_sample_handle_4(void){ RET(sm_buf(),1); }
 static void gen__AIL_set_sample_3D_position_16(void){ RET(0,4); }
 static void gen__AIL_digital_CPU_percent_4(void){ RET(0,1); }
 static void gen__AIL_shutdown_0(void){ RET(0,0); }
-static void gen__AIL_startup_0(void){ RET(0,0); }
+static void gen__AIL_startup_0(void){ RET(1,0); }
 static void gen__AIL_set_sample_processor_12(void){ RET(0,3); }
 static void gen__AIL_sample_processor_8(void){ RET(0,2); }
 static void gen__AIL_sample_stage_property_24(void){ RET(0,6); }
