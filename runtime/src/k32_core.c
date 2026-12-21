@@ -528,7 +528,7 @@ static void shim_SetEvent(void) {
 static void shim_ResetEvent(void) {
     tm_object *o = tm_handle_get(ARG(0), TMO_EVENT);
     if (!o) { tm_set_last_error(ERROR_INVALID_HANDLE); RET(0, 1); }
-    tm_sync_lock(); o->signaled = 0; tm_sync_unlock();
+    TM_INFO("ResetEvent h=%X (ignored)", ARG(0));
     RET(1, 1);
 }
 static void shim_ReleaseSemaphore(void) {
@@ -623,12 +623,12 @@ uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms) 
 
 static void shim_WaitForSingleObject(void) {
     uint32_t h = ARG(0);
-    if (ARG(1)==0xFFFFFFFFu) TM_INFO("Wait INFINITE h=%X", h);
+    static int wl; if (wl++<60) TM_INFO("Wait h=%X ms=%u", h, ARG(1));
     RET(tm_wait_multiple(1, &h, 0, ARG(1)), 2);
 }
 static void shim_WaitForSingleObjectEx(void) {
     uint32_t h = ARG(0);
-    RET(tm_wait_multiple(1, &h, 0, ARG(1)), 3);
+    TM_INFO("WaitEx h=%X ms=%u", h, ARG(1)); RET(tm_wait_multiple(1, &h, 0, ARG(1)), 3);
 }
 static void shim_WaitForMultipleObjects(void) {
     uint32_t n = ARG(0), arr = ARG(1), hs[64];
@@ -702,7 +702,7 @@ static void cs_enter(uint32_t cs) {
     wr32(cs + 8, 1);
     wr32(cs + 4, 0);
 }
-static void shim_EnterCriticalSection(void) { cs_enter(ARG(0)); RET(0, 1); }
+static void shim_EnterCriticalSection(void) { uint32_t ow=rd32(ARG(0)+12); if (ow && ow!=tm_thread_id()) TM_INFO("EnterCS %X owner=%u", ARG(0), ow); cs_enter(ARG(0)); RET(0, 1); }
 static void shim_TryEnterCriticalSection(void) {
     uint32_t cs = ARG(0), me = tm_thread_id();
     uint32_t *owner_p = (uint32_t *)G2H(cs + 12);
@@ -809,7 +809,7 @@ static void shim_SuspendThread(void) {
 static void shim_GetExitCodeThread(void) { int ok; uint32_t c = tm_thread_exit_code(ARG(0), &ok); if (ok && ARG(1)) wr32(ARG(1), c); RET(ok, 2); }
 static void shim_GetThreadId(void) { RET(tm_thread_handle_tid(ARG(0)), 1); }
 static void shim_Sleep(void) {
-    uint32_t ms = ARG(0);
+    uint32_t ms = ARG(0); TM_INFO("Sleep ms=%u", ms);
     int held = tm_machine_held();
     if (ms == 0) { if (held) tm_machine_yield(); else sched_yield(); RET(0, 1); }
     if (held) tm_machine_unlock();
