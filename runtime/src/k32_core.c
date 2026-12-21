@@ -623,6 +623,7 @@ uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms) 
 
 static void shim_WaitForSingleObject(void) {
     uint32_t h = ARG(0);
+    if (ARG(1)==0xFFFFFFFFu) TM_INFO("Wait INFINITE h=%X", h);
     RET(tm_wait_multiple(1, &h, 0, ARG(1)), 2);
 }
 static void shim_WaitForSingleObjectEx(void) {
@@ -800,7 +801,7 @@ static void shim_CreateThread(void) {
     RET(h, 6);
 }
 static void shim_ExitThread(void) { tm_exit_thread(ARG(0)); }
-static void shim_ResumeThread(void) { uint32_t prev = 0; int ok = tm_resume_thread(ARG(0), &prev); RET(ok ? prev : 0xFFFFFFFFu, 1); }
+static void shim_ResumeThread(void) { uint32_t prev = 0; int ok = tm_resume_thread(ARG(0), &prev); TM_INFO("ResumeThread h=%X ok=%d prev=%u", ARG(0), ok, prev); RET(ok ? prev : 0xFFFFFFFFu, 1); }
 static void shim_SuspendThread(void) {
     TM_WARN("SuspendThread(%08X) from %08X ignored", ARG(0), g_cur_func);
     RET(0, 1);
