@@ -273,6 +273,7 @@ static void watchdog_sig(int sig) {
     if (g_ebp >= 0x00100000u && g_ebp < 0xF0000000u) ra = rd32(g_ebp + 4);
     TM_ERR("WD cpu=%d tid=%u func=%08X eax=%08X ecx=%08X esp=%08X ebp=%08X [esp]=%08X %08X %08X %08X [ebp+4]=%08X",
            tm_cpu_bound(), tm_thread_id(), g_cur_func, g_eax, g_ecx, g_esp, g_ebp, s0, s1, s2, s3, ra);
+    for (int i=0;i<96;i++){uint32_t v=rd32(g_esp+4*i); if(v>=0x401000&&v<0x740000) TM_ERR("WDstk tid=%u +%d %08X",tm_thread_id(),i*4,v);}
 }
 static void *watchdog_main(void *arg) {
     int first = ((int *)arg)[0], every = ((int *)arg)[1];

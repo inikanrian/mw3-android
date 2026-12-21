@@ -624,7 +624,7 @@ uint32_t tm_wait_multiple(uint32_t n, const uint32_t *hs, int all, uint32_t ms) 
 static void shim_WaitForSingleObject(void) {
     uint32_t h = ARG(0);
     if (ARG(1)>10) TM_INFO("Wait h=%X ms=%u tid=%u", h, ARG(1), tm_thread_id());
-    RET(tm_wait_multiple(1, &h, 0, (h==0x1CC && ARG(1)>3000) ? 3000 : ARG(1)), 2);
+    RET(tm_wait_multiple(1, &h, 0, ARG(1)), 2);
 }
 static void shim_WaitForSingleObjectEx(void) {
     uint32_t h = ARG(0);
