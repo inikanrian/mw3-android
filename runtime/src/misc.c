@@ -781,10 +781,10 @@ static void shim_VR_GetVRInitErrorAsSymbol(void) { static uint32_t s; if (!s) s 
 
 static void gen__AIL_set_preference_8(void){ RET(0,2); }
 static void gen__AIL_open_digital_driver_16(void){ RET(sm_buf(),4); }
-static void gen__AIL_speaker_configuration_20(void){ RET(0,5); }
+static void gen__AIL_speaker_configuration_20(void){ RET(sm_buf(),5); }
 static void gen__AIL_stream_status_4(void){ RET(2,1); }
 static void gen__AIL_sample_status_4(void){ RET(2,1); }
-static void gen__AIL_sample_3D_position_16(void){ RET(0,4); }
+static void gen__AIL_sample_3D_position_16(void){ RET(1,4); }
 static void gen__AIL_sample_volume_pan_12(void){ RET(0,3); }
 static void gen__AIL_sample_ms_position_12(void){ RET(0,3); }
 static void gen__AIL_set_sample_volume_levels_12(void){ RET(0,3); }
@@ -792,7 +792,7 @@ static void gen__AIL_sample_volume_levels_12(void){ RET(0,3); }
 static void gen__AIL_set_room_type_8(void){ RET(0,2); }
 static void gen__AIL_open_stream_12(void){ RET(sm_buf(),3); }
 static void gen__AIL_stream_ms_position_12(void){ RET(0,3); }
-static void gen__AIL_sample_playback_rate_4(void){ RET(0,1); }
+static void gen__AIL_sample_playback_rate_4(void){ RET(44100,1); }
 static void gen__AIL_set_sample_playback_rate_8(void){ RET(0,2); }
 static void gen__AIL_set_stream_loop_count_8(void){ RET(0,2); }
 static void gen__AIL_set_sample_reverb_levels_12(void){ RET(0,3); }
@@ -808,24 +808,25 @@ static void gen__AIL_stop_sample_4(void){ RET(0,1); }
 static void gen__AIL_end_sample_4(void){ RET(0,1); }
 static void gen__AIL_stream_sample_handle_4(void){ RET(sm_buf(),1); }
 static void gen__AIL_set_sample_3D_position_16(void){ RET(0,4); }
-static void gen__AIL_digital_CPU_percent_4(void){ RET(0,1); }
+static void gen__AIL_digital_CPU_percent_4(void){ RET(1,1); }
 static void gen__AIL_shutdown_0(void){ RET(0,0); }
 static void gen__AIL_startup_0(void){ RET(1,0); }
+static void gen__AIL_last_error_0(void){ RET(sm_buf(),0); }
 static void gen__AIL_set_sample_processor_12(void){ RET(0,3); }
-static void gen__AIL_sample_processor_8(void){ RET(0,2); }
-static void gen__AIL_sample_stage_property_24(void){ RET(0,6); }
+static void gen__AIL_sample_processor_8(void){ RET(sm_buf(),2); }
+static void gen__AIL_sample_stage_property_24(void){ RET(1,6); }
 static void gen__AIL_find_filter_8(void){ RET(sm_buf(),2); }
 static void gen__AIL_open_filter_8(void){ RET(sm_buf(),2); }
 static void gen__AIL_set_3D_distance_factor_8(void){ RET(0,2); }
-static void gen__AIL_set_redist_directory_4(void){ RET(0,1); }
+static void gen__AIL_set_redist_directory_4(void){ RET(sm_buf(),1); }
 static void gen__AIL_allocate_sample_handle_4(void){ RET(sm_buf(),1); }
-static void gen__AIL_init_sample_12(void){ RET(0,3); }
-static void gen__AIL_set_DirectSound_HWND_8(void){ RET(0,2); }
+static void gen__AIL_init_sample_12(void){ RET(1,3); }
+static void gen__AIL_set_DirectSound_HWND_8(void){ RET(1,2); }
 static void gen__AIL_sample_channel_levels_8(void){ RET(0,2); }
 static void gen__AIL_set_3D_rolloff_factor_8(void){ RET(0,2); }
-static void gen__AIL_size_processed_digital_audio_16(void){ RET(0,4); }
-static void gen__AIL_process_digital_audio_24(void){ RET(0,6); }
-static void gen__AIL_set_sample_info_8(void){ RET(0,2); }
+static void gen__AIL_size_processed_digital_audio_16(void){ RET(65536,4); }
+static void gen__AIL_process_digital_audio_24(void){ RET((int32_t)ARG(1) > 0 ? ARG(1) : 1, 6); }
+static void gen__AIL_set_sample_info_8(void){ RET(1,2); }
 static void gen__AIL_set_sample_loop_count_8(void){ RET(0,2); }
 static void gen__AIL_set_sample_ms_position_8(void){ RET(0,2); }
 static void gen__AIL_set_file_callbacks_16(void){ RET(0,4); }
@@ -950,6 +951,7 @@ static const tm_shim_def misc_shims[] = {
 { "mss32.dll", "_AIL_digital_CPU_percent@4", gen__AIL_digital_CPU_percent_4 },
 { "mss32.dll", "_AIL_shutdown@0", gen__AIL_shutdown_0 },
 { "mss32.dll", "_AIL_startup@0", gen__AIL_startup_0 },
+{ "mss32.dll", "_AIL_last_error@0", gen__AIL_last_error_0 },
 { "mss32.dll", "_AIL_set_sample_processor@12", gen__AIL_set_sample_processor_12 },
 { "mss32.dll", "_AIL_sample_processor@8", gen__AIL_sample_processor_8 },
 { "mss32.dll", "_AIL_sample_stage_property@24", gen__AIL_sample_stage_property_24 },

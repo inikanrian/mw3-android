@@ -128,8 +128,15 @@ static void shim_CreateWindowExW(void) {
     uint32_t ex = ARG(0), clsname = ARG(1), title = ARG(2), style = ARG(3);
     int x = (int)ARG(4), y = (int)ARG(5), w = (int)ARG(6), h = (int)ARG(7);
     uint32_t parent = ARG(8), menu = ARG(9), inst = ARG(10), param = ARG(11);
+    tm_wclass synthetic;
     tm_wclass *k = cls_find(clsname);
-    if (!k) { TM_WARN("CreateWindowExW: unknown class"); tm_set_last_error(1407); RET(0, 12); }
+    if (!k) {
+        memset(&synthetic, 0, sizeof synthetic);
+        if (clsname < 0x10000) snprintf(synthetic.name, sizeof synthetic.name, "#%u", clsname);
+        else tm_w2u(clsname, synthetic.name, sizeof synthetic.name);
+        TM_WARN("CreateWindowExW: unknown class '%s' -> synthetic window", synthetic.name);
+        k = &synthetic;
+    }
     int slot = -1;
     for (int i = 0; i < MAX_WIN; i++) if (!g_win[i].hwnd) { slot = i; break; }
     if (slot < 0) RET(0, 12);
@@ -151,8 +158,10 @@ static void shim_CreateWindowExW(void) {
     wr32(cs + 16, (uint32_t)h); wr32(cs + 20, (uint32_t)w); wr32(cs + 24, (uint32_t)y); wr32(cs + 28, (uint32_t)x);
     wr32(cs + 32, style); wr32(cs + 36, title); wr32(cs + 40, clsname); wr32(cs + 44, ex);
     uint32_t hwnd = wn->hwnd;
-    if (!send_msg(hwnd, WM_NCCREATE, 0, cs)) { TM_WARN("WM_NCCREATE refused"); }
-    if ((int32_t)send_msg(hwnd, WM_CREATE, 0, cs) == -1) { TM_WARN("WM_CREATE failed"); wn->hwnd = 0; tm_gfree(cs); RET(0, 12); }
+    if (wn->wndproc) {
+        if (!send_msg(hwnd, WM_NCCREATE, 0, cs)) { TM_WARN("WM_NCCREATE refused"); }
+        if ((int32_t)send_msg(hwnd, WM_CREATE, 0, cs) == -1) { TM_WARN("WM_CREATE failed"); wn->hwnd = 0; tm_gfree(cs); RET(0, 12); }
+    }
     tm_gfree(cs);
     if (style & 0x10000000u) { wn->visible = 1; send_msg(hwnd, WM_SHOWWINDOW, 1, 0); }
     send_msg(hwnd, WM_SIZE, 0, ((uint32_t)h << 16) | ((uint32_t)w & 0xFFFF));
