@@ -382,7 +382,7 @@ static void shim_MessageBoxW(void) {
     RET(((ARG(3)&0xF)==4||strstr(t,"IMPROPER"))?7:1, 4); /* IDNO for Yes/No */
 }
 static void shim_MessageBoxA(void) {
-    TM_WARN("MessageBoxA [%s] %s", ARGS(2) ? ARGS(2) : "", ARGS(1) ? ARGS(1) : ""); TM_WARN("Z strm %08X %08X %08X %08X flag %08X",rd32(0xb71ea4),rd32(0xb71ea8),rd32(0xb71eac),rd32(0xb71eb0),rd32(0x92a968)); TM_WARN("Z strm %08X %08X %08X %08X flag %08X",rd32(0xb71ea4),rd32(0xb71ea8),rd32(0xb71eac),rd32(0xb71eb0),rd32(0x92a968)); TM_WARN("MB from %08X esp %08X",g_cur_func,g_esp); for(int i=0;i<128;i++){uint32_t v=rd32(g_esp+4*i); if(v>=0x401000&&v<0x7e2000) TM_WARN("MBstk +%X %08X",4*i,v);}
+    TM_WARN("MessageBoxA [%s] %s", ARGS(2) ? ARGS(2) : "", ARGS(1) ? ARGS(1) : ""); TM_WARN("Z strm %08X %08X %08X %08X flag %08X",rd32(0xb71ea4),rd32(0xb71ea8),rd32(0xb71eac),rd32(0xb71eb0),rd32(0x92a968)); TM_WARN("MB from %08X esp %08X",g_cur_func,g_esp); for(int i=0;i<128;i++){uint32_t v=rd32(g_esp+4*i); if(v>=0x401000&&v<0x7e2000) TM_WARN("MBstk +%X %08X",4*i,v);}
     tm_status("MessageBox: %s - %s", ARGS(2) ? ARGS(2) : "", ARGS(1) ? ARGS(1) : "");
     RET(((ARG(3)&0xF)==4||(ARGS(1)&&strstr(ARGS(1),"IMPROPER")))?7:1, 4);
 }
