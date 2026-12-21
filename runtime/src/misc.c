@@ -460,7 +460,7 @@ static void sm_imgsize(void){ TM_INFO("steam method 5"); if(ARG(2))wr32(ARG(2),0
 static uint32_t sm_buf(void){ static uint32_t b; if(!b){ b=tm_galloc(256); memset(G2H(b),0,256);} return b; }
 static void sm_m0(void){ TM_INFO("steam method 0"); RET(0,1); }
 static void sm_m1(void){ TM_INFO("steam method 1"); RET(0,1); }
-static void sm_m2(void){ TM_INFO("steam method 2"); RET(1,1); }
+static void sm_m2(void){ TM_INFO("steam method 2"); RET(sm_buf(),1); }
 static void sm_m3(void){ TM_INFO("steam method 3"); RET(1700000000,1); }
 static void sm_m6(void){ TM_INFO("steam method 6"); RET(sm_buf(),5); }
 static void sm_m7(void){ TM_INFO("steam method 7"); RET(sm_buf(),3); }
