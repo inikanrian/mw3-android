@@ -177,6 +177,7 @@ int tm_path_to_host(const char *winpath, char *out, size_t cap) {
         char cand[2048]; struct stat cst;
         snprintf(cand, sizeof cand, "%s%s", g_game_dir, rest);
         resolve_ci(cand, strlen(g_game_dir));
+        { char *star=strchr(cand,'*'); if(star){ char *sl=strrchr(cand,'/'); if(sl&&sl<star)*sl=0; } }
         if (stat(cand,&cst)==0) { snprintf(host,sizeof host,"%s",cand); root_len=strlen(g_game_dir); }
         else { snprintf(host, sizeof host, "%s%s", g_user_dir, rest); root_len = strlen(g_user_dir); }
     } else if (norm[0] == 'C') {
