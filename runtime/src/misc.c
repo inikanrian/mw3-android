@@ -458,13 +458,13 @@ static void sm_batt(void){ TM_INFO("steam method 8"); RET(100,1); }
 static void sm_appid(void){ TM_INFO("steam method 9"); RET(24960,1); }
 static void sm_imgsize(void){ TM_INFO("steam method 5"); if(ARG(2))wr32(ARG(2),0); if(ARG(3))wr32(ARG(3),0); RET(0,4); }
 static uint32_t sm_buf(void){ static uint32_t b; if(!b){ b=tm_galloc(256); memset(G2H(b),0,256);} return b; }
-static void sm_m0(void){ TM_INFO("steam method 0"); RET(0,1); }
-static void sm_m1(void){ TM_INFO("steam method 1"); RET(0,1); }
-static void sm_m2(void){ TM_INFO("steam method 2"); RET(sm_buf(),1); }
+static void sm_m0(void){ TM_INFO("steam method 0"); static uint32_t v; if(!v)v=tm_gstrdup("Player"); RET(v,1); }
+static void sm_m1(void){ TM_INFO("steam method 1"); RET(1,1); }
+static void sm_m2(void){ TM_INFO("steam method 2 arg1=%08X",ARG(1)); uint32_t o=ARG(1)?ARG(1):sm_buf(); wr32(o,0x01100001); wr32(o+4,0x01100001); RET(o,1); }
 static void sm_m3(void){ TM_INFO("steam method 3"); RET(1700000000,1); }
 static void sm_m6(void){ TM_INFO("steam method 6"); RET(sm_buf(),5); }
 static void sm_m7(void){ TM_INFO("steam method 7"); RET(sm_buf(),3); }
-static void sm_m10(void){ TM_INFO("steam method 10"); RET(0,2); }
+static void sm_m10(void){ TM_INFO("steam method 10"); if(ARG(2))wr32(ARG(2),0); RET(0,2); }
 static void sm_m11(void){ TM_INFO("steam method 11"); RET(sm_buf(),3); }
 static void sm_m12(void){ TM_INFO("steam method 12"); RET(sm_buf(),2); }
 static void sm_m13(void){ TM_INFO("steam method 13"); RET(sm_buf(),6); }
@@ -495,14 +495,14 @@ static const char *steam_names[]={
  "GetSteamUILanguage","m24","m25","m26","m27","m28","m29","m30","m31"};
 static tm_com_class c_steam={"ISteamUtils",32,steam_methods,steam_names,0x53545554,0,0};
 static uint32_t steam_obj(void){ static uint32_t o; if(!o)o=tm_com_new(&c_steam,NULL); return o; }
-static void shim_SteamUtils(void){ RETC(steam_obj()); }
-static void shim_SteamUser(void){ RETC(steam_obj()); }
-static void shim_SteamFriends(void){ RETC(steam_obj()); }
-static void shim_SteamApps(void){ RETC(steam_obj()); }
-static void shim_SteamNetworking(void){ RETC(steam_obj()); }
-static void shim_SteamMatchmaking(void){ RETC(steam_obj()); }
-static void shim_SteamRemoteStorage(void){ RETC(steam_obj()); }
-static void shim_SteamUserStats(void){ RETC(steam_obj()); }
+static void shim_SteamUtils(void){ TM_INFO("SteamUtils called"); RETC(steam_obj()); }
+static void shim_SteamUser(void){ TM_INFO("SteamUser called"); RETC(steam_obj()); }
+static void shim_SteamFriends(void){ TM_INFO("SteamFriends called"); RETC(steam_obj()); }
+static void shim_SteamApps(void){ TM_INFO("SteamApps called"); RETC(steam_obj()); }
+static void shim_SteamNetworking(void){ TM_INFO("SteamNetworking called"); RETC(steam_obj()); }
+static void shim_SteamMatchmaking(void){ TM_INFO("SteamMatchmaking called"); RETC(steam_obj()); }
+static void shim_SteamRemoteStorage(void){ TM_INFO("SteamRemoteStorage called"); RETC(steam_obj()); }
+static void shim_SteamUserStats(void){ TM_INFO("SteamUserStats called"); RETC(steam_obj()); }
 /* ------------------------------------------------------------ OpenVR (cdecl) */
 static void shim_VR_IsHmdPresent(void) { RETC(0); }
 static void shim_VR_IsRuntimeInstalled(void) { RETC(0); }
@@ -574,6 +574,29 @@ static void gen__BinkSetMixBinVolumes_20(void){ RET(0,5); }
 static void gen__BinkGetKeyFrame_12(void){ RET(0,3); }
 static void gen__BinkRegisterFrameBuffers_8(void){ RET(0,2); }
 static void gen__BinkOpenMiles_4(void){ RET(sm_buf(),1); }
+static void gen2_ReadConsoleInputA(void){ RET(0,4); }
+static void gen2_OpenEventA(void){ RET(sm_buf(),3); }
+static void gen2_AddVectoredExceptionHandler(void){ RET(1,2); }
+static void gen2_lstrcmpiW(void){ RET(0,2); }
+static void gen2_RemoveVectoredExceptionHandler(void){ RET(1,1); }
+static void gen2_SetThreadExecutionState(void){ RET(ARG(0),1); }
+static void gen2_GetConsoleWindow(void){ RET(0,0); }
+static void gen2_GlobalSize(void){ RET(0,1); }
+static void gen2_MonitorFromPoint(void){ RET(1,3); }
+static void gen2_RegisterWindowMessageA(void){ RET(0xC001,1); }
+static void gen2_EnumThreadWindows(void){ RET(1,3); }
+static void gen2_CallWindowProcA(void){ RET(0,5); }
+static void gen2_GetMonitorInfoA(void){ RET(1,2); }
+static void gen2_GetBitmapBits(void){ RET(0,3); }
+static void gen2_CreateFontA(void){ RET(sm_buf(),14); }
+static void gen2_SetDeviceGammaRamp(void){ RET(1,2); }
+static void gen2_RegQueryInfoKeyA(void){ RET(2,12); }
+static void gen2_InitializeSecurityDescriptor(void){ RET(1,2); }
+static void gen2_SetSecurityDescriptorDacl(void){ RET(1,4); }
+static void gen2_StringFromGUID2(void){ RET(0,3); }
+static void gen2_SteamAPI_RestartAppIfNecessary(void){ RET(0,1); }
+static void gen2_GetSystemDirectoryW(void){ const char*t="C:\\Windows\\System32"; if(ARG(0)){int i;for(i=0;t[i];i++)wr16(ARG(0)+i*2,t[i]);wr16(ARG(0)+i*2,0);} RET(19,2); }
+static void gen2_GetWindowsDirectoryW(void){ const char*t="C:\\Windows\\System32"; if(ARG(0)){int i;for(i=0;t[i];i++)wr16(ARG(0)+i*2,t[i]);wr16(ARG(0)+i*2,0);} RET(19,2); }
 static const tm_shim_def misc_shims[] = {
 #define A(n) TM_SHIM("advapi32.dll", n)
     A(RegOpenKeyA), A(RegOpenKeyW), A(RegOpenKeyExA), A(RegOpenKeyExW), A(RegQueryValueExA), A(RegQueryValueExW), A(RegEnumValueW), A(RegCloseKey), A(CryptAcquireContextW),
@@ -606,6 +629,29 @@ static const tm_shim_def misc_shims[] = {
     VR(VR_IsHmdPresent), VR(VR_IsRuntimeInstalled), VR(VR_InitInternal), VR(VR_ShutdownInternal), VR(VR_GetInitToken),
     VR(VR_IsInterfaceVersionValid), VR(VR_GetGenericInterface), VR(VR_GetVRInitErrorAsSymbol),
 #undef VR
+{ "kernel32.dll", "ReadConsoleInputA", gen2_ReadConsoleInputA },
+{ "kernel32.dll", "OpenEventA", gen2_OpenEventA },
+{ "kernel32.dll", "AddVectoredExceptionHandler", gen2_AddVectoredExceptionHandler },
+{ "kernel32.dll", "lstrcmpiW", gen2_lstrcmpiW },
+{ "kernel32.dll", "RemoveVectoredExceptionHandler", gen2_RemoveVectoredExceptionHandler },
+{ "kernel32.dll", "SetThreadExecutionState", gen2_SetThreadExecutionState },
+{ "kernel32.dll", "GetConsoleWindow", gen2_GetConsoleWindow },
+{ "kernel32.dll", "GlobalSize", gen2_GlobalSize },
+{ "user32.dll", "MonitorFromPoint", gen2_MonitorFromPoint },
+{ "user32.dll", "RegisterWindowMessageA", gen2_RegisterWindowMessageA },
+{ "user32.dll", "EnumThreadWindows", gen2_EnumThreadWindows },
+{ "user32.dll", "CallWindowProcA", gen2_CallWindowProcA },
+{ "user32.dll", "GetMonitorInfoA", gen2_GetMonitorInfoA },
+{ "gdi32.dll", "GetBitmapBits", gen2_GetBitmapBits },
+{ "gdi32.dll", "CreateFontA", gen2_CreateFontA },
+{ "gdi32.dll", "SetDeviceGammaRamp", gen2_SetDeviceGammaRamp },
+{ "advapi32.dll", "RegQueryInfoKeyA", gen2_RegQueryInfoKeyA },
+{ "advapi32.dll", "InitializeSecurityDescriptor", gen2_InitializeSecurityDescriptor },
+{ "advapi32.dll", "SetSecurityDescriptorDacl", gen2_SetSecurityDescriptorDacl },
+{ "ole32.dll", "StringFromGUID2", gen2_StringFromGUID2 },
+{ "steam_api.dll", "SteamAPI_RestartAppIfNecessary", gen2_SteamAPI_RestartAppIfNecessary },
+{ "kernel32.dll", "GetSystemDirectoryW", gen2_GetSystemDirectoryW },
+{ "kernel32.dll", "GetWindowsDirectoryW", gen2_GetWindowsDirectoryW },
 { "mss32.dll", "_AIL_set_preference@8", gen__AIL_set_preference_8 },
 { "mss32.dll", "_AIL_open_digital_driver@16", gen__AIL_open_digital_driver_16 },
 { "mss32.dll", "_AIL_speaker_configuration@20", gen__AIL_speaker_configuration_20 },
