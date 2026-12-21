@@ -458,24 +458,24 @@ static void sm_batt(void){ TM_INFO("steam method 8"); RET(100,1); }
 static void sm_appid(void){ TM_INFO("steam method 9"); RET(24960,1); }
 static void sm_imgsize(void){ TM_INFO("steam method 5"); if(ARG(2))wr32(ARG(2),0); if(ARG(3))wr32(ARG(3),0); RET(0,4); }
 static uint32_t sm_buf(void){ static uint32_t b; if(!b){ b=tm_galloc(256); memset(G2H(b),0,256);} return b; }
-static void sm_m0(void){ TM_INFO("steam method 0"); RET(sm_buf(),1); }
-static void sm_m1(void){ TM_INFO("steam method 1"); RET(sm_buf(),1); }
-static void sm_m2(void){ TM_INFO("steam method 2"); RET(sm_buf(),1); }
-static void sm_m3(void){ TM_INFO("steam method 3"); RET(sm_buf(),1); }
+static void sm_m0(void){ TM_INFO("steam method 0"); RET(0,1); }
+static void sm_m1(void){ TM_INFO("steam method 1"); RET(0,1); }
+static void sm_m2(void){ TM_INFO("steam method 2"); RET(1,1); }
+static void sm_m3(void){ TM_INFO("steam method 3"); RET(1700000000,1); }
 static void sm_m6(void){ TM_INFO("steam method 6"); RET(sm_buf(),5); }
 static void sm_m7(void){ TM_INFO("steam method 7"); RET(sm_buf(),3); }
-static void sm_m10(void){ TM_INFO("steam method 10"); RET(sm_buf(),2); }
+static void sm_m10(void){ TM_INFO("steam method 10"); RET(0,2); }
 static void sm_m11(void){ TM_INFO("steam method 11"); RET(sm_buf(),3); }
 static void sm_m12(void){ TM_INFO("steam method 12"); RET(sm_buf(),2); }
 static void sm_m13(void){ TM_INFO("steam method 13"); RET(sm_buf(),6); }
 static void sm_m14(void){ TM_INFO("steam method 14"); RET(sm_buf(),1); }
-static void sm_m15(void){ TM_INFO("steam method 15"); RET(sm_buf(),1); }
+static void sm_m15(void){ TM_INFO("steam method 15"); RET(0,1); }
 static void sm_m16(void){ TM_INFO("steam method 16"); RET(sm_buf(),2); }
-static void sm_m17(void){ TM_INFO("steam method 17"); RET(sm_buf(),1); }
-static void sm_m18(void){ TM_INFO("steam method 18"); RET(sm_buf(),1); }
+static void sm_m17(void){ TM_INFO("steam method 17"); RET(0,1); }
+static void sm_m18(void){ TM_INFO("steam method 18"); RET(0,1); }
 static void sm_m19(void){ TM_INFO("steam method 19"); RET(sm_buf(),2); }
 static void sm_m20(void){ TM_INFO("steam method 20"); RET(sm_buf(),6); }
-static void sm_m21(void){ TM_INFO("steam method 21"); RET(sm_buf(),1); }
+static void sm_m21(void){ TM_INFO("steam method 21"); RET(0,1); }
 static void sm_m22(void){ TM_INFO("steam method 22"); RET(sm_buf(),3); }
 static void sm_m24(void){ TM_INFO("steam method 24"); RET(sm_buf(),1); }
 static void sm_m25(void){ TM_INFO("steam method 25"); RET(sm_buf(),1); }
