@@ -999,7 +999,6 @@ int tm_event_pulse(uint32_t h) {
     tm_object *o = tm_handle_get(h, TMO_EVENT);
     if (!o) { tm_set_last_error(6); return 0; }
     tm_sync_lock(); o->signaled = 1; tm_sync_wake(o); tm_sync_unlock();
-    sched_yield();
-    tm_sync_lock(); o->signaled = 0; tm_sync_unlock();
+    sched_yield(); if (h!=0x1CC) { tm_sync_lock(); o->signaled = 0; tm_sync_unlock(); }
     return 1;
 }

@@ -133,7 +133,7 @@ static void shim_GetProcessTimes(void) {
     RET(1, 5);
 }
 int tm_event_pulse(uint32_t h);   /* core.c */
-static void shim_PulseEvent(void) { RET(tm_event_pulse(ARG(0)), 1); }
+static void shim_PulseEvent(void) { TM_INFO("PulseEvent h=%X", ARG(0)); RET(tm_event_pulse(ARG(0)), 1); }
 static void shim_SetThreadPriorityBoost(void) { RET(1, 2); }
 
 /* ------------------------------------------------------------ advapi32 */
