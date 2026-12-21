@@ -212,7 +212,11 @@ void tm_eh_raise(uint32_t obj, uint32_t ti, uint32_t from) {
     static int logged;
     if (!obj && !ti) { obj = t_cur_obj; ti = t_cur_ti; }             /* "throw;" */
     if (!ti) return;
-    uint32_t cta = rd32(ti + 12), ntypes = cta ? rd32(cta) : 0;
+    TM_INFO("eh raw ti: %08X %08X %08X %08X obj: %08X %08X %08X %08X", rd32(ti), rd32(ti+4), rd32(ti+8), rd32(ti+12), rd32(obj), rd32(obj+4), rd32(obj+8), rd32(obj+12));
+    uint32_t cta = rd32(ti + 12);
+    int cta_ok = cta >= g_image.image_base && cta < g_image.image_base + g_image.size_of_image;
+    uint32_t ntypes = cta_ok ? rd32(cta) : 0;
+    if (ntypes > 16) ntypes = 0;
     const char *tname = ntypes ? type_name(rd32(rd32(cta + 4) + 4)) : "?";
     uint32_t teb = tm_thread_teb();
     TM_INFO("eh raise obj=%08X ti=%08X cta=%08X ntypes=%u type=%s teb=%08X rn=%08X", obj, ti, cta, ntypes, tname, teb, teb?rd32(teb):0);
