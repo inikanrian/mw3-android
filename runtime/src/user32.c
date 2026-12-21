@@ -379,12 +379,12 @@ static void shim_MessageBoxW(void) {
     if (strstr(c, "Debug Library")) { RET(5 /* IDIGNORE */, 4); }
     TM_WARN("MessageBoxW [%s] %s", c, t);
     tm_status("MessageBox: %s - %s", c, t);
-    RET(1, 4);   /* IDOK */
+    RET(((ARG(3)&0xF)==4||strstr(t,"IMPROPER"))?7:1, 4); /* IDNO for Yes/No */
 }
 static void shim_MessageBoxA(void) {
     TM_WARN("MessageBoxA [%s] %s", ARGS(2) ? ARGS(2) : "", ARGS(1) ? ARGS(1) : "");
     tm_status("MessageBox: %s - %s", ARGS(2) ? ARGS(2) : "", ARGS(1) ? ARGS(1) : "");
-    RET(1, 4);
+    RET(((ARG(3)&0xF)==4||(ARGS(1)&&strstr(ARGS(1),"IMPROPER")))?7:1, 4);
 }
 
 /* clipboard: empty */
