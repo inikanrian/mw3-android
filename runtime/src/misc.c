@@ -513,6 +513,67 @@ static void shim_VR_IsInterfaceVersionValid(void) { RETC(0); }
 static void shim_VR_GetGenericInterface(void) { if (ARG(1)) wr32(ARG(1), 108); RETC(0); }
 static void shim_VR_GetVRInitErrorAsSymbol(void) { static uint32_t s; if (!s) s = tm_gstrdup("VRInitError_Init_HmdNotFound"); RETC(s); }
 
+static void gen__AIL_set_preference_8(void){ RET(0,2); }
+static void gen__AIL_open_digital_driver_16(void){ RET(sm_buf(),4); }
+static void gen__AIL_speaker_configuration_20(void){ RET(0,5); }
+static void gen__AIL_stream_status_4(void){ RET(2,1); }
+static void gen__AIL_sample_status_4(void){ RET(2,1); }
+static void gen__AIL_sample_3D_position_16(void){ RET(0,4); }
+static void gen__AIL_sample_volume_pan_12(void){ RET(0,3); }
+static void gen__AIL_sample_ms_position_12(void){ RET(0,3); }
+static void gen__AIL_set_sample_volume_levels_12(void){ RET(0,3); }
+static void gen__AIL_sample_volume_levels_12(void){ RET(0,3); }
+static void gen__AIL_set_room_type_8(void){ RET(0,2); }
+static void gen__AIL_open_stream_12(void){ RET(sm_buf(),3); }
+static void gen__AIL_stream_ms_position_12(void){ RET(0,3); }
+static void gen__AIL_sample_playback_rate_4(void){ RET(0,1); }
+static void gen__AIL_set_sample_playback_rate_8(void){ RET(0,2); }
+static void gen__AIL_set_stream_loop_count_8(void){ RET(0,2); }
+static void gen__AIL_set_sample_reverb_levels_12(void){ RET(0,3); }
+static void gen__AIL_set_stream_ms_position_8(void){ RET(0,2); }
+static void gen__AIL_stream_info_20(void){ RET(0,5); }
+static void gen__AIL_set_sample_3D_distances_16(void){ RET(0,4); }
+static void gen__AIL_set_speaker_configuration_16(void){ RET(0,4); }
+static void gen__AIL_set_sample_channel_levels_12(void){ RET(0,3); }
+static void gen__AIL_pause_stream_8(void){ RET(0,2); }
+static void gen__AIL_close_stream_4(void){ RET(0,1); }
+static void gen__AIL_resume_sample_4(void){ RET(0,1); }
+static void gen__AIL_stop_sample_4(void){ RET(0,1); }
+static void gen__AIL_end_sample_4(void){ RET(0,1); }
+static void gen__AIL_stream_sample_handle_4(void){ RET(sm_buf(),1); }
+static void gen__AIL_set_sample_3D_position_16(void){ RET(0,4); }
+static void gen__AIL_digital_CPU_percent_4(void){ RET(0,1); }
+static void gen__AIL_shutdown_0(void){ RET(0,0); }
+static void gen__AIL_startup_0(void){ RET(0,0); }
+static void gen__AIL_set_sample_processor_12(void){ RET(0,3); }
+static void gen__AIL_sample_processor_8(void){ RET(0,2); }
+static void gen__AIL_sample_stage_property_24(void){ RET(0,6); }
+static void gen__AIL_find_filter_8(void){ RET(sm_buf(),2); }
+static void gen__AIL_open_filter_8(void){ RET(sm_buf(),2); }
+static void gen__AIL_set_3D_distance_factor_8(void){ RET(0,2); }
+static void gen__AIL_set_redist_directory_4(void){ RET(0,1); }
+static void gen__AIL_allocate_sample_handle_4(void){ RET(sm_buf(),1); }
+static void gen__AIL_init_sample_12(void){ RET(0,3); }
+static void gen__AIL_set_DirectSound_HWND_8(void){ RET(0,2); }
+static void gen__AIL_sample_channel_levels_8(void){ RET(0,2); }
+static void gen__AIL_set_3D_rolloff_factor_8(void){ RET(0,2); }
+static void gen__AIL_size_processed_digital_audio_16(void){ RET(0,4); }
+static void gen__AIL_process_digital_audio_24(void){ RET(0,6); }
+static void gen__AIL_set_sample_info_8(void){ RET(0,2); }
+static void gen__AIL_set_sample_loop_count_8(void){ RET(0,2); }
+static void gen__AIL_set_sample_ms_position_8(void){ RET(0,2); }
+static void gen__AIL_set_file_callbacks_16(void){ RET(0,4); }
+static void gen__BinkGetError_0(void){ RET(sm_buf(),0); }
+static void gen__BinkSetIOSize_4(void){ RET(0,1); }
+static void gen__BinkSetError_4(void){ RET(0,1); }
+static void gen__BinkGoto_12(void){ RET(0,3); }
+static void gen__BinkGetRealtime_12(void){ RET(0,3); }
+static void gen__BinkControlBackgroundIO_8(void){ RET(0,2); }
+static void gen__BinkGetRects_8(void){ RET(0,2); }
+static void gen__BinkSetMixBinVolumes_20(void){ RET(0,5); }
+static void gen__BinkGetKeyFrame_12(void){ RET(0,3); }
+static void gen__BinkRegisterFrameBuffers_8(void){ RET(0,2); }
+static void gen__BinkOpenMiles_4(void){ RET(sm_buf(),1); }
 static const tm_shim_def misc_shims[] = {
 #define A(n) TM_SHIM("advapi32.dll", n)
     A(RegOpenKeyA), A(RegOpenKeyW), A(RegOpenKeyExA), A(RegOpenKeyExW), A(RegQueryValueExA), A(RegQueryValueExW), A(RegEnumValueW), A(RegCloseKey), A(CryptAcquireContextW),
@@ -545,6 +606,67 @@ static const tm_shim_def misc_shims[] = {
     VR(VR_IsHmdPresent), VR(VR_IsRuntimeInstalled), VR(VR_InitInternal), VR(VR_ShutdownInternal), VR(VR_GetInitToken),
     VR(VR_IsInterfaceVersionValid), VR(VR_GetGenericInterface), VR(VR_GetVRInitErrorAsSymbol),
 #undef VR
+{ "mss32.dll", "_AIL_set_preference@8", gen__AIL_set_preference_8 },
+{ "mss32.dll", "_AIL_open_digital_driver@16", gen__AIL_open_digital_driver_16 },
+{ "mss32.dll", "_AIL_speaker_configuration@20", gen__AIL_speaker_configuration_20 },
+{ "mss32.dll", "_AIL_stream_status@4", gen__AIL_stream_status_4 },
+{ "mss32.dll", "_AIL_sample_status@4", gen__AIL_sample_status_4 },
+{ "mss32.dll", "_AIL_sample_3D_position@16", gen__AIL_sample_3D_position_16 },
+{ "mss32.dll", "_AIL_sample_volume_pan@12", gen__AIL_sample_volume_pan_12 },
+{ "mss32.dll", "_AIL_sample_ms_position@12", gen__AIL_sample_ms_position_12 },
+{ "mss32.dll", "_AIL_set_sample_volume_levels@12", gen__AIL_set_sample_volume_levels_12 },
+{ "mss32.dll", "_AIL_sample_volume_levels@12", gen__AIL_sample_volume_levels_12 },
+{ "mss32.dll", "_AIL_set_room_type@8", gen__AIL_set_room_type_8 },
+{ "mss32.dll", "_AIL_open_stream@12", gen__AIL_open_stream_12 },
+{ "mss32.dll", "_AIL_stream_ms_position@12", gen__AIL_stream_ms_position_12 },
+{ "mss32.dll", "_AIL_sample_playback_rate@4", gen__AIL_sample_playback_rate_4 },
+{ "mss32.dll", "_AIL_set_sample_playback_rate@8", gen__AIL_set_sample_playback_rate_8 },
+{ "mss32.dll", "_AIL_set_stream_loop_count@8", gen__AIL_set_stream_loop_count_8 },
+{ "mss32.dll", "_AIL_set_sample_reverb_levels@12", gen__AIL_set_sample_reverb_levels_12 },
+{ "mss32.dll", "_AIL_set_stream_ms_position@8", gen__AIL_set_stream_ms_position_8 },
+{ "mss32.dll", "_AIL_stream_info@20", gen__AIL_stream_info_20 },
+{ "mss32.dll", "_AIL_set_sample_3D_distances@16", gen__AIL_set_sample_3D_distances_16 },
+{ "mss32.dll", "_AIL_set_speaker_configuration@16", gen__AIL_set_speaker_configuration_16 },
+{ "mss32.dll", "_AIL_set_sample_channel_levels@12", gen__AIL_set_sample_channel_levels_12 },
+{ "mss32.dll", "_AIL_pause_stream@8", gen__AIL_pause_stream_8 },
+{ "mss32.dll", "_AIL_close_stream@4", gen__AIL_close_stream_4 },
+{ "mss32.dll", "_AIL_resume_sample@4", gen__AIL_resume_sample_4 },
+{ "mss32.dll", "_AIL_stop_sample@4", gen__AIL_stop_sample_4 },
+{ "mss32.dll", "_AIL_end_sample@4", gen__AIL_end_sample_4 },
+{ "mss32.dll", "_AIL_stream_sample_handle@4", gen__AIL_stream_sample_handle_4 },
+{ "mss32.dll", "_AIL_set_sample_3D_position@16", gen__AIL_set_sample_3D_position_16 },
+{ "mss32.dll", "_AIL_digital_CPU_percent@4", gen__AIL_digital_CPU_percent_4 },
+{ "mss32.dll", "_AIL_shutdown@0", gen__AIL_shutdown_0 },
+{ "mss32.dll", "_AIL_startup@0", gen__AIL_startup_0 },
+{ "mss32.dll", "_AIL_set_sample_processor@12", gen__AIL_set_sample_processor_12 },
+{ "mss32.dll", "_AIL_sample_processor@8", gen__AIL_sample_processor_8 },
+{ "mss32.dll", "_AIL_sample_stage_property@24", gen__AIL_sample_stage_property_24 },
+{ "mss32.dll", "_AIL_find_filter@8", gen__AIL_find_filter_8 },
+{ "mss32.dll", "_AIL_open_filter@8", gen__AIL_open_filter_8 },
+{ "mss32.dll", "_AIL_set_3D_distance_factor@8", gen__AIL_set_3D_distance_factor_8 },
+{ "mss32.dll", "_AIL_set_redist_directory@4", gen__AIL_set_redist_directory_4 },
+{ "mss32.dll", "_AIL_allocate_sample_handle@4", gen__AIL_allocate_sample_handle_4 },
+{ "mss32.dll", "_AIL_init_sample@12", gen__AIL_init_sample_12 },
+{ "mss32.dll", "_AIL_set_DirectSound_HWND@8", gen__AIL_set_DirectSound_HWND_8 },
+{ "mss32.dll", "_AIL_sample_channel_levels@8", gen__AIL_sample_channel_levels_8 },
+{ "mss32.dll", "_AIL_set_3D_rolloff_factor@8", gen__AIL_set_3D_rolloff_factor_8 },
+{ "mss32.dll", "_AIL_size_processed_digital_audio@16", gen__AIL_size_processed_digital_audio_16 },
+{ "mss32.dll", "_AIL_process_digital_audio@24", gen__AIL_process_digital_audio_24 },
+{ "mss32.dll", "_AIL_set_sample_info@8", gen__AIL_set_sample_info_8 },
+{ "mss32.dll", "_AIL_set_sample_loop_count@8", gen__AIL_set_sample_loop_count_8 },
+{ "mss32.dll", "_AIL_set_sample_ms_position@8", gen__AIL_set_sample_ms_position_8 },
+{ "mss32.dll", "_AIL_set_file_callbacks@16", gen__AIL_set_file_callbacks_16 },
+{ "binkw32.dll", "_BinkGetError@0", gen__BinkGetError_0 },
+{ "binkw32.dll", "_BinkSetIOSize@4", gen__BinkSetIOSize_4 },
+{ "binkw32.dll", "_BinkSetError@4", gen__BinkSetError_4 },
+{ "binkw32.dll", "_BinkGoto@12", gen__BinkGoto_12 },
+{ "binkw32.dll", "_BinkGetRealtime@12", gen__BinkGetRealtime_12 },
+{ "binkw32.dll", "_BinkControlBackgroundIO@8", gen__BinkControlBackgroundIO_8 },
+{ "binkw32.dll", "_BinkGetRects@8", gen__BinkGetRects_8 },
+{ "binkw32.dll", "_BinkSetMixBinVolumes@20", gen__BinkSetMixBinVolumes_20 },
+{ "binkw32.dll", "_BinkGetKeyFrame@12", gen__BinkGetKeyFrame_12 },
+{ "binkw32.dll", "_BinkRegisterFrameBuffers@8", gen__BinkRegisterFrameBuffers_8 },
+{ "binkw32.dll", "_BinkOpenMiles@4", gen__BinkOpenMiles_4 },
 };
 
 void tm_user32_register(void);
