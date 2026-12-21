@@ -516,7 +516,7 @@ static void shim_ReadFileEx(void) {
         tm_set_last_error(we);
         RET(0, 5);
     }
-    uint32_t err = (r == 0 && n > 0) ? 38u : 0u; /* ERROR_HANDLE_EOF if 0 bytes */
+    if(r<(ssize_t)n) TM_WARN("ReadFileEx short %s off %lld n %u r %zd from %08X",f->path,(long long)off,n,r,g_cur_func); uint32_t err = (r == 0 && n > 0) ? 38u : 0u; /* ERROR_HANDLE_EOF if 0 bytes */
     ov_complete(ov, err ? 0xC0000011u : 0u, (uint32_t)r);
     tm_apc_queue(cb, err, (uint32_t)r, ov);
     tm_set_last_error(0);
