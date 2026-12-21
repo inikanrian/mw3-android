@@ -392,6 +392,18 @@ static void seed_default_settings_ini(void) {
     TM_INFO("bfbc2: synced DX9 settings.ini (%dx%d, preset=%s) at %s", sw, sh, preset ? preset : "medium", host);
 }
 
+static void shim_CallNtPowerInformation(void){
+  uint32_t lvl=ARG(0),out=ARG(3),len=ARG(4); static int logged=0;
+  if(logged<3){ TM_INFO("CallNtPowerInformation lvl=%u out=%08X len=%u",lvl,out,len); logged++; }
+  if(out&&len){
+    if(lvl==11){ uint32_t n=len/24; if(n>8)n=8;
+      for(uint32_t i=0;i<n;i++){ uint32_t p=out+i*24;
+        wr32(p,i); wr32(p+4,2000); wr32(p+8,2000); wr32(p+12,2000); wr32(p+16,3); wr32(p+20,0); }
+    } else memset(G2H(out),0,len);
+  }
+  RET(0,5);
+}
+
 static const tm_shim_def bfbc2_shims[] = {
     /* D3DX9_42 extras (D3DXGetShaderConstantTableEx & D3DXSaveTextureToFileInMemory are registered in ac_d3dx9/fc2_d3dx9) */
     { "d3dx9_42.dll", "D3DXFloat16To32Array", shim_D3DXFloat16To32Array },
@@ -573,6 +585,7 @@ static const tm_shim_def bfbc2_shims[] = {
     { "ws2_32.dll", "WSAGetOverlappedResult", shim_u32_zero_5 },
     { "ws2_32.dll", "WSARecvFrom", shim_ws2_err_9 },
     { "ws2_32.dll", "WSARecv", shim_ws2_err_7 },
+    { "powrprof.dll", "CallNtPowerInformation", shim_CallNtPowerInformation },
 };
 
 void bfbc2_shims_register(void) {
