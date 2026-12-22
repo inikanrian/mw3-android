@@ -39,7 +39,7 @@ static void shim__BinkPause_8(void) { RET(0, 2); }
 static void shim__BinkWait_4(void) { RET(0, 1); }
 static uint32_t g_fb_out;
 static void shim__BinkDoFrame_4(void) {
-    TM_INFO("BinkDoFrame fb=%X",g_fb_out);
+    {static int n; if(n++<3) TM_INFO("BinkDoFrame fb=%X",g_fb_out);}
     if (g_fb_out) {
         uint32_t yw=rd32(g_fb_out+0x04), yh=rd32(g_fb_out+0x08);
         uint32_t cw=rd32(g_fb_out+0x0C), ch=rd32(g_fb_out+0x10);
@@ -55,6 +55,15 @@ static void shim__BinkDoFrame_4(void) {
     }
     RET(0, 1);
 }
+static void shim__BinkRegisterFrameBuffers_8(void) { g_fb_out=ARG(1);
+    TM_INFO("BinkRegister fb=%X y0=%X r0=%X b0=%X",g_fb_out,rd32(g_fb_out+0x1C),rd32(g_fb_out+0x28),rd32(g_fb_out+0x34)); RET(0,2); }
+static void shim__BinkGetRects_8(void){ RET(0,2); }
+static void shim__BinkGoto_12(void){ RET(0,3); }
+static void shim__BinkGetKeyFrame_12(void){ RET(1,3); }
+static void shim__BinkGetRealtime_12(void){ RET(0,3); }
+static void shim__BinkControlBackgroundIO_8(void){ RET(0,2); }
+static void shim__BinkOpenMiles_4(void){ RET(0,1); }
+static void shim__BinkSetMixBinVolumes_20(void){ RET(0,5); }
 static void shim__BinkNextFrame_4(void) { RET(0, 1); }
 static void shim__BinkShouldSkip_4(void) { RET(0, 1); }
 static void shim__BinkGetFrameBuffersInfo_8(void) {
@@ -89,6 +98,6 @@ static void shim__BinkCopyToBuffer_28(void) {
 static const tm_shim_def bink_shims[] = {
     B(BinkOpen, 8), B(BinkClose, 4), B(BinkSetSoundSystem, 8), B(BinkOpenDirectSound, 4), B(BinkSetMemory, 8),
     B(BinkSetSoundTrack, 8), B(BinkSetVolume, 12), B(BinkPause, 8), B(BinkWait, 4), B(BinkDoFrame, 4),
-    B(BinkNextFrame, 4), B(BinkShouldSkip, 4), B(BinkGetFrameBuffersInfo, 8), B(BinkCopyToBuffer, 28),
+    B(BinkNextFrame, 4), B(BinkRegisterFrameBuffers, 8), B(BinkGetRects, 8), B(BinkGoto, 12), B(BinkGetKeyFrame, 12), B(BinkGetRealtime, 12), B(BinkControlBackgroundIO, 8), B(BinkOpenMiles, 4), B(BinkSetMixBinVolumes, 20), B(BinkShouldSkip, 4), B(BinkGetFrameBuffersInfo, 8), B(BinkCopyToBuffer, 28),
 };
 void ac_bink_register(void) { tm_register_shims(bink_shims, sizeof bink_shims / sizeof bink_shims[0]); }

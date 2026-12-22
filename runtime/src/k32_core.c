@@ -868,7 +868,7 @@ static void shim_GetThreadId(void) { RET(tm_thread_handle_tid(ARG(0)), 1); }
 static void shim_Sleep(void) {
     uint32_t ms = ARG(0); static int sc; if (ms>1000 || ++sc%1000==0) TM_INFO("Sleep ms=%u tid=%u n=%d", ms, tm_thread_id(), sc);
     int held = tm_machine_held();
-    if (ms == 0) { if (held) tm_machine_yield(); else sched_yield(); RET(0, 1); }
+    if (ms == 0) { if (held) tm_machine_yield(); else { struct timespec ts={0,1000000L}; nanosleep(&ts,NULL); } RET(0, 1); }
     if (held) tm_machine_unlock();
     { struct timespec ts = { ms / 1000, (long)(ms % 1000) * 1000000L }; nanosleep(&ts, NULL); }
     if (held) tm_machine_lock();

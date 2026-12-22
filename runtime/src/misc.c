@@ -781,7 +781,7 @@ static void shim_VR_GetVRInitErrorAsSymbol(void) { static uint32_t s; if (!s) s 
 
 static void gen__AIL_set_preference_8(void){ RET(0,2); }
 static void gen__AIL_open_digital_driver_16(void){ TM_INFO("gen__AIL_open_digital_driver_16 %X %X",ARG(0),ARG(1)); RET(sm_buf(),4); }
-static void gen__AIL_speaker_configuration_20(void){ RET(sm_buf(),5); }
+static void gen__AIL_speaker_configuration_20(void){ if(ARG(1))wr32(ARG(1),2); if(ARG(2))wr32(ARG(2),3); if(ARG(3))wr32(ARG(3),2); if(ARG(4))wr32(ARG(4),2); RET(0,5); }
 static void gen__AIL_stream_status_4(void){ RET(2,1); }
 static void gen__AIL_sample_status_4(void){ RET(2,1); }
 static void gen__AIL_sample_3D_position_16(void){ RET(1,4); }
@@ -1003,7 +1003,7 @@ static void miles_alloc(void){ TM_INFO("AIL alloc");uint32_t h=tm_galloc(64);mem
  if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}RET(h,1);}
 static void miles_resume(void){ TM_INFO("AIL resume %X",ARG(0));tm_miles_play(miles_of(ARG(0)),1,-1);RET(0,1);}
 static void miles_stop(void){tm_miles_play(miles_of(ARG(0)),0,-1);RET(0,1);}
-static void miles_status(void){void*v=miles_of(ARG(0));int st=tm_miles_status(v);if(st==2&&v&&tm_miles_pos_ms(v)==0)st=8;RET(st,1);}
+static void miles_status(void){void*v=miles_of(ARG(0));int st=tm_miles_status(v);RET(st,1);}
 static void miles_vol(void){tm_miles_vol(miles_of(ARG(0)),ARGF(1),0);RET(0,3);}
 static void miles_loop(void){void*v=miles_of(ARG(0));tm_miles_play(v,tm_miles_status(v)==4,ARG(1)!=1);RET(0,2);}
 static void miles_seek(void){tm_miles_seek_ms(miles_of(ARG(0)),ARG(1));RET(0,2);}
@@ -1012,5 +1012,5 @@ static void miles_pos(void){uint32_t ms=tm_miles_pos_ms(miles_of(ARG(0)));if(ARG
 #include "miles_stream.inc"
 static void miles_info(void){uint32_t i=ARG(1);if(i){int fmt=rd32(i);uint32_t ptr=rd32(i+4),len=rd32(i+8),rate=rd32(i+12);int bits=rd32(i+16),ch=rd32(i+20);
  if(bits!=8&&bits!=16)bits=(fmt&2)?16:8;if(ch<1||ch>2)ch=(fmt&1)?2:1;
- TM_INFO("AIL info fmt=%d ptr=%X len=%u rate=%u bits=%d ch=%d",fmt,ptr,len,rate,bits,ch);
- if(fmt<=3)tm_miles_set(miles_of(ARG(0)),ptr,len,ch,bits,rate);}RET(1,2);}
+ {static int n; if(n++<20) TM_INFO("AIL info fmt=%d ptr=%X len=%u rate=%u bits=%d ch=%d",fmt,ptr,len,rate,bits,ch);}
+ if(fmt<=3){void*v=miles_of(ARG(0));tm_miles_set(v,ptr,len,ch,bits,rate); if(v&&tm_miles_status(v)!=4)tm_miles_play(v,1,-1);}}RET(1,2);}

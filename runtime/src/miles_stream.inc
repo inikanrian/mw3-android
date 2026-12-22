@@ -57,7 +57,7 @@ static void miles_open_stream(void){
   if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}
   tm_miles_set(miles_of(h),g_scache[i].va,g_scache[i].len,g_scache[i].ch,16,g_scache[i].rate);
   wr32(h+32,g_scache[i].rate);wr32(h+36,g_scache[i].ch);wr32(h+40,g_scache[i].len);
-  RET(h,3);return;
+  tm_miles_play(miles_of(h),1,-1); RET(h,3);return;
  }
  uint32_t mlen=0;uint8_t*mp3=iwd_read(want,&mlen);
  if(!mp3){char path[1400];snprintf(path,sizeof path,"%s/%s",g_game_dir,want);
@@ -80,7 +80,7 @@ static void miles_open_stream(void){
   if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}
   tm_miles_set(miles_of(h),va,dlen,wch,16,wrate);
   wr32(h+32,wrate);wr32(h+36,wch);wr32(h+40,dlen);
-  RET(h,3);return;
+  tm_miles_play(miles_of(h),1,-1); RET(h,3);return;
  }
  mp3dec_t dec;mp3dec_init(&dec);
  uint32_t cap=1<<20,used=0;int16_t*pcm=malloc(cap*2);int ch=2;uint32_t rate=44100;
@@ -103,9 +103,9 @@ static void miles_open_stream(void){
  if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}
  tm_miles_set(miles_of(h),va,used*2,ch,16,rate);
  wr32(h+32,rate);wr32(h+36,ch);wr32(h+40,used*2);
- RET(h,3);
+ tm_miles_play(miles_of(h),1,-1); RET(h,3);
 }
-static void miles_pause_stream(void){tm_miles_play(miles_of(ARG(0)),!ARG(1),-1);RET(0,2);}
+static void miles_pause_stream(void){TM_INFO("AIL pause_stream %X %u",ARG(0),ARG(1));tm_miles_play(miles_of(ARG(0)),!ARG(1),-1);RET(0,2);}
 static void miles_stream_handle(void){RET(ARG(0),1);}
 
 static void miles_stream_info(void){

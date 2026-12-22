@@ -777,7 +777,7 @@ void ac_dsound_register(void) {
 void *tm_miles_new(void){ ac_dsound_ensure_started(); ds_buffer*b=calloc(1,sizeof*b); b->data=calloc(1,sizeof(ds_data)); b->channels=2;b->bits=16;b->block=4;b->rate=b->frequency=44100;b->min_dist=1;b->max_dist=1e9f;
  pthread_mutex_lock(&g_ds.mu); for(int i=0;i<MAX_VOICES;i++) if(!g_ds.voices[i]){g_ds.voices[i]=b;break;} pthread_mutex_unlock(&g_ds.mu); return b; }
 void tm_miles_set(void*h,uint32_t va,uint32_t bytes,int ch,int bits,uint32_t rate){ ds_buffer*b=h; if(!b)return; pthread_mutex_lock(&g_ds.mu);
- b->data->va=va;b->data->bytes=bytes;b->channels=ch;b->bits=bits;b->block=ch*(bits/8);b->rate=b->frequency=rate?rate:44100;b->pos=0; pthread_mutex_unlock(&g_ds.mu); }
+ if(b->data->va==va&&b->data->bytes==bytes&&b->playing){pthread_mutex_unlock(&g_ds.mu);return;} b->data->va=va;b->data->bytes=bytes;b->channels=ch;b->bits=bits;b->block=ch*(bits/8);b->rate=b->frequency=rate?rate:44100;b->pos=0; pthread_mutex_unlock(&g_ds.mu); }
 void tm_miles_play(void*h,int on,int loop){ ds_buffer*b=h; if(!b)return; pthread_mutex_lock(&g_ds.mu); if(on&&!b->playing&&b->pos>= (b->block?b->data->bytes/b->block:0))b->pos=0; b->playing=on; if(loop>=0)b->looping=loop; pthread_mutex_unlock(&g_ds.mu); }
 void tm_miles_vol(void*h,float v,float pan){ ds_buffer*b=h; if(!b)return; pthread_mutex_lock(&g_ds.mu);
  b->volume=v<=0.001f?-10000:(int32_t)(2000.0f*log10f(v>1?1:v)); b->pan=(int32_t)(pan*10000); pthread_mutex_unlock(&g_ds.mu); }

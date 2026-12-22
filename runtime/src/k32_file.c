@@ -1020,9 +1020,9 @@ static void shim_DeleteFileA(void) { char host[2048]; tm_path_to_host(ARGS(0), h
 static void shim_MoveFileA(void) {
     char ha[2048], hb[2048]; struct stat st;
     tm_path_to_host(ARGS(0), ha, sizeof ha); tm_path_to_host(ARGS(1), hb, sizeof hb);
-    if (stat(hb, &st) == 0) { tm_set_last_error(183); RET(0, 2); }
+    if (stat(hb, &st) == 0) unlink(hb);
     mkdirs_parent(hb);
-    if (rename(ha, hb)) { tm_set_last_error(win_err(errno)); RET(0, 2); }
+    {int r=rename(ha,hb); TM_INFO("MoveFileA %s -> %s = %d",ha,hb,r); if(r){tm_set_last_error(win_err(errno)); RET(0,2);}}
     RET(1, 2);
 }
 static void shim_MoveFileExA(void) {
