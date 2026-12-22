@@ -822,7 +822,7 @@ static void gen__AIL_set_redist_directory_4(void){ RET(sm_buf(),1); }
 static void gen__AIL_allocate_sample_handle_4(void){ RET(sm_buf(),1); }
 static void gen__AIL_init_sample_12(void){ RET(1,3); }
 static void gen__AIL_set_DirectSound_HWND_8(void){ RET(1,2); }
-static void gen__AIL_sample_channel_levels_8(void){ RET(0,2); }
+static void gen__AIL_sample_channel_levels_8(void){ if(ARG(1)) wr32(ARG(1),2); RET(0,2); }
 static void gen__AIL_set_3D_rolloff_factor_8(void){ RET(0,2); }
 static void gen__AIL_size_processed_digital_audio_16(void){ RET(65536,4); }
 static void gen__AIL_process_digital_audio_24(void){ RET((int32_t)ARG(1) > 0 ? ARG(1) : 1, 6); }
