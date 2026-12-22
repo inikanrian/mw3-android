@@ -713,6 +713,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         launcher.root.setVisibility(View.GONE);
         kbdButton.setVisibility(View.VISIBLE);
         padToggleButton.setVisibility(View.VISIBLE);
+        ((View) padToggleButton.getParent()).bringToFront();
+        updateTouchPad();
         overlay.setVisibility(View.VISIBLE);
         overlayPinned = overlayPinned || "1".equals(Launcher.get(prefs, "log"));
 

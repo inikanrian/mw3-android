@@ -37,7 +37,7 @@
     <string name="set_lang">"Language"</string>
     <string name="set_lang_vals">"English|Deutsch"</string>
     <string name="set_res">"Resolution"</string>
-    <string name="set_res_vals">"720p (recommended)|900p|1080p|Native|540p (performance)"</string>
+    <string name="set_res_vals">"720p (recommended)|900p|1080p|Native|540p (performance)|360p (kentang)"</string>
     <string name="set_aspect">"Aspect ratio"</string>
     <string name="set_aspect_vals">"Auto (Device)|4:3|16:10|16:9|Stretch"</string>
     <string name="set_preset">"Graphics preset"</string>
