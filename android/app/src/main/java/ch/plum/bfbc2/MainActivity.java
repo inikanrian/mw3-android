@@ -233,15 +233,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         tick[0] = () -> { int pc = nativePresentCount(); long now = SystemClock.uptimeMillis();
             if (now > lastT[0]) fpsView.setText("FPS " + Math.round((pc - lastP[0]) * 1000f / (now - lastT[0])));
             lastP[0] = pc; lastT[0] = now; ui.postDelayed(tick[0], 500);
-        boolean[] pwmPrev = new boolean[4]; int[] pwmKey = {'W','S','A','D'};
-        Runnable[] pwm = new Runnable[1];
-        pwm[0] = () -> { int lx = touchState[4], ly = touchState[5];
-            float ph = (SystemClock.uptimeMillis() % 288) / 288f;
-            boolean[] cur = {ly > 6000 && ph < ly / 32767f, ly < -6000 && ph < -ly / 32767f,
-                             lx < -6000 && ph < -lx / 32767f, lx > 6000 && ph < lx / 32767f};
-            for (int i = 0; i < 4; i++) if (cur[i] != pwmPrev[i]) { pwmPrev[i] = cur[i]; nativeKey(pwmKey[i], cur[i]); }
-            ui.postDelayed(pwm[0], 48); };
-        ui.postDelayed(pwm[0], 16); };
+        };
         ui.postDelayed(tick[0], 500);
 
         current = this;
@@ -1085,6 +1077,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         {0x0100,'G'},{0x0200,'F'},{0x0010,0x1B},{0x0020,0x09},{0x0040,0x10},{0x0080,'V'},
         {0x0001,0x26},{0x0002,0x28},{0x0004,0x25},{0x0008,0x27}};
         int want=0; for(int i=0;i<map.length;i++) if((b&map[i][0])!=0) want|=1<<i;
+        if(ly>8000)want|=1<<14; if(ly<-8000)want|=1<<15; if(lx<-8000)want|=1<<16; if(lx>8000)want|=1<<17;
         int[] stick={'W','S','A','D'};
         for(int i=0;i<18;i++){ boolean w=(want>>i&1)!=0, o=(padKeys>>i&1)!=0;
             if(w!=o){ nativeKey(i<14?map[i][1]:stick[i-14],w); if(i==0) nativeKey(0x0D,w); if(i==1) nativeKey(0x1B,w); } }
