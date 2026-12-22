@@ -1007,7 +1007,7 @@ static void miles_status(void){void*v=miles_of(ARG(0));int st=tm_miles_status(v)
 static void miles_vol(void){tm_miles_vol(miles_of(ARG(0)),ARGF(1),0);RET(0,3);}
 static void miles_loop(void){void*v=miles_of(ARG(0));tm_miles_play(v,tm_miles_status(v)==4,ARG(1)!=1);RET(0,2);}
 static void miles_seek(void){tm_miles_seek_ms(miles_of(ARG(0)),ARG(1));RET(0,2);}
-static void miles_rate(void){tm_miles_rate(miles_of(ARG(0)),ARG(1));RET(0,2);}
+static void miles_rate(void){TM_INFO("AIL rate %X %u",ARG(0),ARG(1));tm_miles_rate(miles_of(ARG(0)),ARG(1));RET(0,2);}
 static void miles_pos(void){uint32_t ms=tm_miles_pos_ms(miles_of(ARG(0)));if(ARG(1))wr32(ARG(1),ms);if(ARG(2))wr32(ARG(2),0);RET(ms,3);}
 #include "miles_stream.inc"
 static void miles_info(void){uint32_t i=ARG(1);if(i){int fmt=rd32(i);uint32_t ptr=rd32(i+4),len=rd32(i+8),rate=rd32(i+12);int bits=rd32(i+16),ch=rd32(i+20);

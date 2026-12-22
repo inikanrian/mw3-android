@@ -153,7 +153,11 @@ int tm_path_to_host(const char *winpath, char *out, size_t cap) {
     const char *gamew = "/MW3";
     const char *savew = "/Users/Player/Documents/MW3";
     const char *saves_env = getenv("BFBC2_SAVES_DIR");
-    if (norm[0] == 'C' && prefix_ci(rest, gamew)) {
+    if (norm[0]=='C' && (prefix_ci(rest,"/main/save/")||prefix_ci(rest,"/main_shared/save/"))) {
+        const char *rel=strstr(rest+1,"/save/")+6;
+        snprintf(host,sizeof host,"%s/players2/save/%s",g_user_dir,rel);
+        root_len=strlen(g_user_dir);
+    } else if (norm[0] == 'C' && prefix_ci(rest, gamew)) {
         /* Check writable CoW overlay first (allows INI/log writes on read-only game dirs) */
         const char *rel = rest + strlen(gamew);
         char ov[2048];
