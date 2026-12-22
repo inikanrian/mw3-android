@@ -317,7 +317,7 @@ static void *watchdog_main(void *arg) {
 static void watchdog_start(void) {
     static int cfg[2];
     const char *e = getenv("TM_WATCHDOG");
-    cfg[0]=8; cfg[1]=8; if (e) sscanf(e, "%d,%d", &cfg[0], &cfg[1]); if (cfg[0] <= 0) return;
+    cfg[0]=0; cfg[1]=0; if (e) sscanf(e, "%d,%d", &cfg[0], &cfg[1]); if (cfg[0] <= 0) return;
     struct sigaction sa; memset(&sa, 0, sizeof sa); sa.sa_handler = watchdog_sig; sa.sa_flags = SA_RESTART;
     sigaction(SIGUSR2, &sa, NULL);
     pthread_t t; pthread_create(&t, NULL, watchdog_main, cfg); pthread_detach(t);
