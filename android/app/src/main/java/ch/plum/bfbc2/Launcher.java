@@ -269,7 +269,7 @@ final class Launcher {
     };
     static final String[] SETTING_VALS = {
             "English|German",
-            "720p|900p|1080p|native|540p",
+            "720p|900p|1080p|native|540p|360p",
             "auto|4:3|16:10|16:9|stretch",
             "medium|high|low",
             "60|30",

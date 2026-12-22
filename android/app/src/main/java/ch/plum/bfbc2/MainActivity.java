@@ -672,6 +672,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         else if ("1080p".equals(r)) th = 1080;
         else if ("900p".equals(r)) th = 900;
         else if ("540p".equals(r)) th = 540;
+        else if ("360p".equals(r)) th = 360;
         else th = 720;
         int tw = Math.max(320, ((int) Math.round(th * targetAspect)) & ~1);
         th = Math.max(240, th & ~1);

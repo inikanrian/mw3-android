@@ -91,7 +91,7 @@ public class TouchPad extends View {
 
     private Btn hit(float x, float y) {
         for (Btn b : btns) {
-            float dx = x - b.cx, dy = y - b.cy, rr = b.r * 1.22f;
+            float dx = x - b.cx, dy = y - b.cy, rr = b.r * 1.45f;
             if (dx * dx + dy * dy <= rr * rr) return b;
         }
         return null;
@@ -197,7 +197,7 @@ public class TouchPad extends View {
             lx = clamp(dx * 32767f); ly = clamp(-dy * 32767f);
         }
         if (camPointer >= 0 || fireAimPointer >= 0) {
-            rx = clamp(camDx / 0.85f * 32767f); ry = clamp(-camDy / 0.85f * 32767f);
+            rx = clamp(camDx / 0.55f * 32767f); ry = clamp(-camDy / 0.55f * 32767f);
         }
         if (buttons != lastButtons || lt != lastLt || rt != lastRt || lx != lastLx || ly != lastLy || rx != lastRx || ry != lastRy) {
             lastButtons = buttons; lastLt = lt; lastRt = rt; lastLx = lx; lastLy = ly; lastRx = rx; lastRy = ry;
