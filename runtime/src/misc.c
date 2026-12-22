@@ -600,8 +600,8 @@ static const char *apps_names[]={"m0","m1","m2","m3","m4","m5","m6","m7","m8","m
 static tm_com_class c_apps={"ISteamApps",26,apps_methods,apps_names,0x53540000+4,0,0};
 static void shim_SteamApps(void){ TM_INFO("SteamApps called"); static uint32_t o; if(!o)o=tm_com_new(&c_apps,NULL); RETC(o); }
 static void networking_0(void){ TM_INFO("SteamNetworking m0"); RET(1,6); }
-static void networking_1(void){ TM_INFO("SteamNetworking m1"); RET(1,2); }
-static void networking_2(void){ TM_INFO("SteamNetworking m2"); RET(1,5); }
+static void networking_1(void){ RET(0,2); }
+static void networking_2(void){ RET(0,5); }
 static void networking_3(void){ TM_INFO("SteamNetworking m3"); RET(1,2); }
 static void networking_4(void){ TM_INFO("SteamNetworking m4"); RET(1,2); }
 static void networking_5(void){ TM_INFO("SteamNetworking m5"); RET(1,3); }
@@ -624,7 +624,7 @@ static void networking_21(void){ TM_INFO("SteamNetworking m21"); RET(1,1); }
 static tm_shim_fn networking_methods[]={networking_0,networking_1,networking_2,networking_3,networking_4,networking_5,networking_6,networking_7,networking_8,networking_9,networking_10,networking_11,networking_12,networking_13,networking_14,networking_15,networking_16,networking_17,networking_18,networking_19,networking_20,networking_21};
 static const char *networking_names[]={"m0","m1","m2","m3","m4","m5","m6","m7","m8","m9","m10","m11","m12","m13","m14","m15","m16","m17","m18","m19","m20","m21"};
 static tm_com_class c_networking={"ISteamNetworking",22,networking_methods,networking_names,0x53540000+10,0,0};
-static void shim_SteamNetworking(void){ TM_INFO("SteamNetworking called"); static uint32_t o; if(!o)o=tm_com_new(&c_networking,NULL); RETC(o); }
+static void shim_SteamNetworking(void){ static uint32_t o; if(!o)o=tm_com_new(&c_networking,NULL); RETC(o); }
 static void matchmaking_0(void){ TM_INFO("SteamMatchmaking m0"); RET(1,0); }
 static void matchmaking_1(void){ TM_INFO("SteamMatchmaking m1"); RET(1,7); }
 static void matchmaking_2(void){ TM_INFO("SteamMatchmaking m2"); RET(1,6); }
