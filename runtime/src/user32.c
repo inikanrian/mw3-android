@@ -87,7 +87,7 @@ void tm_user32_client_size(int *w, int *h) {
     if (win) { *w = (int)win->w; *h = (int)win->h; } else { *w = g_screen_w; *h = g_screen_h; }
 }
 void tm_user32_post_input(uint32_t msg, uint32_t wp, uint32_t lp) {
-    uint32_t h = g_focus ? g_focus : (g_win[0].hwnd);
+    uint32_t h = g_focus ? g_focus : (g_win[0].hwnd); if(msg!=0x0200) TM_INFO("post_input msg=%04X wp=%X lp=%08X hwnd=%X focus=%X",msg,wp,lp,h,g_focus);
     q_post(h, msg, wp, lp);
 }
 

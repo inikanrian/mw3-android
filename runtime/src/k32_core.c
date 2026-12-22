@@ -865,7 +865,7 @@ static void shim_SuspendThread(void) {
 static void shim_GetExitCodeThread(void) { int ok; uint32_t c = tm_thread_exit_code(ARG(0), &ok); if (ok && ARG(1)) wr32(ARG(1), c); RET(ok, 2); }
 static void shim_GetThreadId(void) { RET(tm_thread_handle_tid(ARG(0)), 1); }
 static void shim_Sleep(void) {
-    uint32_t ms = ARG(0); static int sc; if (ms>10 || ++sc%1000==0) TM_INFO("Sleep ms=%u tid=%u n=%d", ms, tm_thread_id(), sc);
+    uint32_t ms = ARG(0); static int sc; if (ms>1000 || ++sc%1000==0) TM_INFO("Sleep ms=%u tid=%u n=%d", ms, tm_thread_id(), sc);
     int held = tm_machine_held();
     if (ms == 0) { if (held) tm_machine_yield(); else sched_yield(); RET(0, 1); }
     if (held) tm_machine_unlock();
