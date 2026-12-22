@@ -178,7 +178,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
             @Override public void onPad(int buttons, int lt, int rt, int lx, int ly, int rx, int ry) {
                 touchState[0] = buttons; touchState[1] = 0; touchState[2] = lt; touchState[3] = rt;
                 touchState[4] = lx; touchState[5] = ly; touchState[6] = rx; touchState[7] = ry;
-                sendMergedPad(); padToKeys(buttons,lt,rt,lx,ly,rx,ry);
+                sendMergedPad();
             }
             @Override public void onTap(float nx, float ny) {
                 if (!started) return;
@@ -223,6 +223,17 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         kbdButton.setVisibility(View.GONE);
         topTools.addView(kbdButton);
         frame.addView(topTools, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.END));
+        TextView fpsView = new TextView(this);
+        fpsView.setText("FPS --"); fpsView.setTextSize(14);
+        fpsView.setTextColor(Color.argb(220, 0, 255, 120));
+        fpsView.setPadding(16, 16, 8, 12);
+        topTools.addView(fpsView, 0);
+        int[] lastP = {0}; long[] lastT = {SystemClock.uptimeMillis()};
+        Runnable[] tick = new Runnable[1];
+        tick[0] = () -> { int pc = nativePresentCount(); long now = SystemClock.uptimeMillis();
+            if (now > lastT[0]) fpsView.setText("FPS " + Math.round((pc - lastP[0]) * 1000f / (now - lastT[0])));
+            lastP[0] = pc; lastT[0] = now; ui.postDelayed(tick[0], 500); };
+        ui.postDelayed(tick[0], 500);
 
         current = this;
         ((android.hardware.input.InputManager) getSystemService(INPUT_SERVICE)).registerInputDeviceListener(
@@ -765,6 +776,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         assignPads();
         syncGyroListener(true);
         File gdir = gameDir();
+        sendMergedPad();
         nativeStart(GameImporter.exeFile(gdir).getAbsolutePath(), gdir.getAbsolutePath(),
                 user.getAbsolutePath(), temp.getAbsolutePath());
     }
