@@ -168,7 +168,7 @@ static void shim_CreateWindowExW(void) {
     if (g_platform.on_window_created) g_platform.on_window_created(hwnd, w, h);
     RET(hwnd, 12);
 }
-static void shim_DestroyWindow(void) { TM_INFO("DestroyWindow(%X) from %08X", ARG(0), g_cur_func);
+static void shim_DestroyWindow(void) { TM_INFO("DestroyWindow(%X) esp %08X", ARG(0), g_esp); for(int i=0;i<64;i++){uint32_t v=rd32(g_esp+4*i); if(v>=0x401000&&v<0x7e2000) TM_INFO("DWstk +%X %08X",4*i,v);}
     tm_window *w = win_get(ARG(0));
     if (w) { send_msg(w->hwnd, WM_DESTROY, 0, 0); w->hwnd = 0; }
     RET(w != NULL, 1);
