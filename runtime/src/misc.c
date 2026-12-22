@@ -865,6 +865,7 @@ static void gen2_SteamAPI_RestartAppIfNecessary(void){ RETC(0); }
 static void gen2_GetSystemDirectoryW(void){ const char*t="C:\\Windows\\System32"; if(ARG(0)){int i;for(i=0;t[i];i++)wr16(ARG(0)+i*2,t[i]);wr16(ARG(0)+i*2,0);} RET(19,2); }
 static void gen2_GetWindowsDirectoryW(void){ const char*t="C:\\Windows\\System32"; if(ARG(0)){int i;for(i=0;t[i];i++)wr16(ARG(0)+i*2,t[i]);wr16(ARG(0)+i*2,0);} RET(19,2); }
 static void miles_alloc(void),miles_resume(void),miles_stop(void),miles_status(void),miles_vol(void),miles_loop(void),miles_seek(void),miles_rate(void),miles_pos(void),miles_info(void);
+static void miles_resume(void);static void miles_stop(void);
 static const tm_shim_def misc_shims[] = {
 #define A(n) TM_SHIM("advapi32.dll", n)
     A(RegOpenKeyA), A(RegOpenKeyW), A(RegOpenKeyExA), A(RegOpenKeyExW), A(RegQueryValueExA), A(RegQueryValueExW), A(RegEnumValueW), A(RegCloseKey), A(CryptAcquireContextW),
@@ -945,6 +946,9 @@ static const tm_shim_def misc_shims[] = {
 { "mss32.dll", "_AIL_pause_stream@8", gen__AIL_pause_stream_8 },
 { "mss32.dll", "_AIL_close_stream@4", gen__AIL_close_stream_4 },
 { "mss32.dll", "_AIL_resume_sample@4", miles_resume },
+{ "mss32.dll", "_AIL_start_sample@4", miles_resume },
+{ "mss32.dll", "_AIL_start_stream@4", miles_resume },
+{ "mss32.dll", "_AIL_pause_sample@4", miles_stop },
 { "mss32.dll", "_AIL_stop_sample@4", miles_stop },
 { "mss32.dll", "_AIL_end_sample@4", miles_stop },
 { "mss32.dll", "_AIL_stream_sample_handle@4", gen__AIL_stream_sample_handle_4 },

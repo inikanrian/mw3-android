@@ -243,6 +243,7 @@ final class Launcher {
         panel.addView(play);
         panel.addView(button(S.t(ready ? R.string.btn_reimport : R.string.btn_import), !ready, x -> showImport()));
         panel.addView(button(S.t(R.string.btn_settings), false, x -> showSettings()));
+        panel.addView(button("EXPORT LOG", false, x -> act.exportLog()));
         panel.addView(button(S.t(R.string.btn_quit), false, x -> act.quit()));
         panel.getChildAt(ready ? 0 : 1).requestFocus();
     }

@@ -1062,13 +1062,13 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
     void padToKeys(int b,int lt,int rt,int lx,int ly,int rx,int ry){
         int[][] map={{0x1000,0x20},{0x2000,0x11},{0x4000,'R'},{0x8000,'2'},
         {0x0100,'G'},{0x0200,'F'},{0x0010,0x1B},{0x0020,0x09},{0x0040,0x10},{0x0080,'V'},
-        {0x0001,'5'},{0x0002,'6'},{0x0004,'7'},{0x0008,'3'}};
+        {0x0001,0x26},{0x0002,0x28},{0x0004,0x25},{0x0008,0x27}};
         int want=0; for(int i=0;i<map.length;i++) if((b&map[i][0])!=0) want|=1<<i;
         if(ly>12000) want|=1<<14; if(ly<-12000) want|=1<<15;
         if(lx<-12000) want|=1<<16; if(lx>12000) want|=1<<17;
         int[] stick={'W','S','A','D'};
         for(int i=0;i<18;i++){ boolean w=(want>>i&1)!=0, o=(padKeys>>i&1)!=0;
-            if(w!=o) nativeKey(i<14?map[i][1]:stick[i-14],w); }
+            if(w!=o){ nativeKey(i<14?map[i][1]:stick[i-14],w); if(i==0) nativeKey(0x0D,w); if(i==1) nativeKey(0x1B,w); } }
         padKeys=want;
         int mb=(rt>0?1:0)|(lt>0?2:0);
         if(mb!=padMouse){ padMouse=mb; nativeMouse(0.5f,0.5f,mb,0); }
