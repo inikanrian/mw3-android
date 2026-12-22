@@ -168,7 +168,7 @@ static void shim_CreateWindowExW(void) {
     if (g_platform.on_window_created) g_platform.on_window_created(hwnd, w, h);
     RET(hwnd, 12);
 }
-static void shim_DestroyWindow(void) {
+static void shim_DestroyWindow(void) { TM_INFO("DestroyWindow(%X) from %08X", ARG(0), g_cur_func);
     tm_window *w = win_get(ARG(0));
     if (w) { send_msg(w->hwnd, WM_DESTROY, 0, 0); w->hwnd = 0; }
     RET(w != NULL, 1);
@@ -300,7 +300,7 @@ static void shim_DispatchMessageW(void) {
     if (msg == WM_TIMER && lp) RET(tm_call_guest(lp, 4, hwnd, msg, wp, tm_guest_tick_ms()), 1);
     { static int dc; if(dc++<60) TM_INFO("Dispatch msg=%04X wp=%X lp=%08X hwnd=%X",msg,wp,lp,hwnd); } RET(send_msg(hwnd, msg, wp, lp), 1);
 }
-static void shim_PostQuitMessage(void) { g_quit_posted = 1; g_quit_code = ARG(0); RET(0, 1); }
+static void shim_PostQuitMessage(void) { TM_INFO("PostQuitMessage(%u) from %08X", ARG(0), g_cur_func); g_quit_posted = 1; g_quit_code = ARG(0); RET(0, 1); }
 static void shim_SetTimer(void) { RET(ARG(1) ? ARG(1) : 1, 4); }
 static void shim_KillTimer(void) { RET(1, 2); }
 static void shim_TrackMouseEvent(void) { RET(1, 1); }
