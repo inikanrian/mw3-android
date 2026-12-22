@@ -677,7 +677,7 @@ uint32_t tm_wait_multiple_ex(uint32_t n, const uint32_t *hs, int all, uint32_t m
 
 static void shim_WaitForSingleObject(void) {
     uint32_t h = ARG(0);
-    if (ARG(1)>10) TM_INFO("Wait h=%X ms=%u tid=%u", h, ARG(1), tm_thread_id());
+    if (ARG(1)>10) (void)0;
     RET(tm_wait_multiple(1, &h, 0, ARG(1)), 2);
 }
 static void shim_WaitForSingleObjectEx(void) {
@@ -921,7 +921,7 @@ static int sleep_ex_alertable(uint32_t ms) {
 }
 static void shim_SleepEx(void) {
     uint32_t ms = ARG(0), alertable = ARG(1);
-    TM_INFO("SleepEx ms=%u alertable=%u tid=%u", ms, alertable, tm_thread_id());
+    (void)0;
     if (alertable) {
         if (sleep_ex_alertable(ms)) RET(WAIT_IO_COMPLETION, 2);
         RET(0, 2);

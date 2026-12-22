@@ -623,8 +623,7 @@ int tm_apc_drain(void) {
         }
         tm_sync_unlock();
         if (!has) break;
-        TM_INFO("APC run tid=%u cb=%08X nargs=%d a0=%08X a1=%08X a2=%08X",
-                tm_thread_id(), a.cb, a.nargs, a.args[0], a.args[1], a.args[2]);
+        (void)0;
         tm_call_guest(a.cb, a.nargs, a.args[0], a.args[1], a.args[2]);
         ran = 1;
     }
@@ -650,7 +649,7 @@ static void shim_ReadFileEx(void) {
     }
     if(r<(ssize_t)n) TM_WARN("ReadFileEx short %s off %lld n %u r %zd from %08X",f->path,(long long)off,n,r,g_cur_func); uint32_t err = (r == 0 && n > 0) ? 38u : 0u; /* ERROR_HANDLE_EOF if 0 bytes */
     ov_complete(ov, err ? 0xC0000011u : 0u, (uint32_t)r);
-    TM_WARN("ReadFileEx tid=%u cb=%08X ov=%08X ev=%08X buf=%08X", tm_thread_id(), cb, ov, rd32(ov + 16), buf);
+    (void)0;
     tm_apc_queue(cb, err, (uint32_t)r, ov);
     tm_set_last_error(0);
     RET(1, 5);
