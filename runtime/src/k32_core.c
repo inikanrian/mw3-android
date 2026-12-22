@@ -191,6 +191,7 @@ static void shim_GetCurrentThreadId(void) { RET(tm_thread_id(), 0); }
 static void shim_ExitProcess(void) {
     uint32_t code = ARG(0);
     TM_INFO("ExitProcess(%u) from %08X", code, g_cur_func);
+    for (int i=0;i<160;i++){uint32_t v=rd32(g_esp+4*i); if(v>=0x401000&&v<0x740000) TM_INFO("EXITstk +%d %08X",i*4,v);}
     tm_status("Game called ExitProcess(%u)", code);
     g_guest_exit_code = (int)code;
     g_guest_exit_requested = 1;
