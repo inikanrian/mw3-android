@@ -131,6 +131,7 @@ static void after_present() {
             acBridgeLockStats(&lns, &lin, &lout, &lk, &lsh);
             TM_INFO("buffer locks: %.0f per frame (%.0f shadowed), copied in %.1f KB, out %.1f KB, %.2f ms per frame", double(lk) / ft_frames,
                     double(lsh) / ft_frames, lin / 1024.0 / ft_frames, lout / 1024.0 / ft_frames, lns / 1e6 / ft_frames);
+            { long rss=0; if(FILE* f=fopen("/proc/self/status","r")){ char l[128]; while(fgets(l,sizeof l,f)) if(sscanf(l,"VmRSS: %ld",&rss)==1) break; fclose(f);} TM_INFO("RSS %ld MB", rss/1024); }
             ft_cpu = ft_present = 0; ft_frames = 0; ft_win_start = end;
         }
         ft_prev_end = end;

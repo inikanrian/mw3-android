@@ -115,7 +115,7 @@ JNIEXPORT void JNICALL Java_ch_plum_bfbc2_MainActivity_nativeStart(JNIEnv *env, 
             long phys_pages = sysconf(_SC_PHYS_PAGES);
             long page_sz = sysconf(_SC_PAGESIZE);
             uint64_t ram_mb = (phys_pages > 0 && page_sz > 0) ? ((uint64_t)phys_pages * (uint64_t)page_sz) >> 20 : 8192;
-            int max_vram = (ram_mb <= 6500) ? 1024 : 2048;
+            int max_vram = (ram_mb <= 6500) ? 512 : 2048;
             fprintf(cf,
                 "d3d9.invariantPosition = True\n"
                 "d3d9.maxFrameLatency = 2\n"
