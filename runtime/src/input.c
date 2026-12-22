@@ -136,7 +136,7 @@ static void mev_push(uint8_t ofs, uint32_t data) {          /* under g_mu */
 static int g_home = 1;                                       /* TM_MOUSE_HOME=0: no corner homing */
 static uint32_t mk_flags(int b) { return (b & 1 ? 0x0001u : 0) | (b & 2 ? 0x0002u : 0) | (b & 4 ? 0x0010u : 0); }
 
-void tm_input_mouse(float nx, float ny, int buttons, int wheel) {
+void tm_input_mouse(float nx, float ny, int buttons, int wheel) { if(buttons) TM_INFO("input mouse %.2f %.2f btn=%d", nx, ny, buttons);
     static int init;
     if (!init) { init = 1; const char *e = getenv("TM_MOUSE_HOME"); g_home = !(e && *e == '0'); }
     int cw = 0, ch = 0;
@@ -271,7 +271,7 @@ static void key_flush_releases(void) {
     for (int i = 0; i < n; i++) key_apply(due[i], 0);
 }
 
-void tm_input_key(int vk, int down) {
+void tm_input_key(int vk, int down) { TM_INFO("input key vk=%X down=%d", vk, down);
     if (vk == 0x7B) {                               /* F12: dump one frame's render targets (diagnostics) */
         if (down && tm_gfx_capture_request) tm_gfx_capture_request();
         return;
