@@ -784,7 +784,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
                 fo.write("\nseta logfile \"2\"\nseta developer \"1\"\nseta g_debugDamage \"1\"\n".getBytes());
                 fo.close();
             } } catch (Exception ignored) { }
-        if (!envs.contains("TM_CMDLINE")) nativeSetEnv("TM_CMDLINE", "+set logfile 2 +set developer 1 +set g_debugDamage 1");
+        if (!envs.contains("TM_CMDLINE")) nativeSetEnv("TM_CMDLINE", "+set logfile 2 +set developer 1 +set g_debugDamage 1 +set mis_01 20 +set mis_02 20 +set mis_03 20 +set mis_04 20 +set mis_05 20 +set mis_06 20 +set mis_07 20 +set mis_08 20 +set mis_09 20 +set mis_10 20 +set mis_11 20 +set mis_12 20 +set mis_13 20 +set mis_14 20 +set mis_15 20 +set mis_16 20 +set mis_17 20");
         nativeStart(GameImporter.exeFile(gdir).getAbsolutePath(), gdir.getAbsolutePath(),
                 user.getAbsolutePath(), temp.getAbsolutePath());
     }
