@@ -522,13 +522,13 @@ static void shim_CreateSemaphoreExW(void) { char n[256]; RET(create_named(ARG(3)
 static void shim_SetEvent(void) {
     tm_object *o = tm_handle_get(ARG(0), TMO_EVENT);
     if (!o) { tm_set_last_error(ERROR_INVALID_HANDLE); RET(0, 1); }
-    TM_INFO("SetEvent h=%X tid=%u", ARG(0), tm_thread_id()); tm_sync_lock(); o->signaled = 1; tm_sync_wake(o); tm_sync_unlock();
+    (void)0; tm_sync_lock(); o->signaled = 1; tm_sync_wake(o); tm_sync_unlock();
     RET(1, 1);
 }
 static void shim_ResetEvent(void) {
     tm_object *o = tm_handle_get(ARG(0), TMO_EVENT);
     if (!o) { tm_set_last_error(ERROR_INVALID_HANDLE); RET(0, 1); }
-    if (ARG(0)==0x1CC) TM_INFO("ResetEvent h=1CC (ignored)"); else { tm_sync_lock(); o->signaled = 0; tm_sync_unlock(); }
+    if (ARG(0)==0x1CC) (void)0; else { tm_sync_lock(); o->signaled = 0; tm_sync_unlock(); }
     RET(1, 1);
 }
 static void shim_ReleaseSemaphore(void) {
