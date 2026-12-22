@@ -50,7 +50,7 @@ final class Launcher {
         void quit();
     }
 
-    static final int ACCENT = Color.rgb(245, 183, 49), ACCENT2 = Color.rgb(218, 68, 48);
+    static final int ACCENT = Color.rgb(88, 196, 255), ACCENT2 = Color.rgb(38, 92, 180);
     static final int TEXT = Color.rgb(242, 244, 248), DIM = Color.rgb(164, 170, 182);
 
     final View root;
@@ -100,7 +100,7 @@ final class Launcher {
         plumLogo.setFocusable(true);
         plumLogo.setClickable(true);
         plumLogo.setPadding(dp(8), dp(6), dp(8), dp(6));
-        plumLogo.setBackground(round(Color.argb(90, 255, 255, 255), dp(12), Color.argb(85, 245, 183, 49)));
+        plumLogo.setBackground(round(Color.argb(90, 255, 255, 255), dp(12), Color.argb(85, 88, 196, 255)));
         plumLogo.setOnClickListener(v -> {
             try {
                 a.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/inikanrian/mw3-android")));
@@ -109,7 +109,9 @@ final class Launcher {
         LinearLayout.LayoutParams logoLp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(180));
         logoLp.topMargin = dp(6);
 
-        left.addView(t1); left.addView(t2); left.addView(subView); left.addView(verView);
+        TextView credit = text("Port by inikanrian", 12, ACCENT, true);
+        credit.setPadding(dp(2), dp(2), 0, 0); credit.setLetterSpacing(0.08f);
+        left.addView(t1); left.addView(t2); left.addView(subView); left.addView(verView); left.addView(credit);
         left.addView(plumLogo, logoLp);
         left.setPadding(0, 0, dp(24), 0);
         t1.setMaxLines(1); t2.setMaxLines(1);
@@ -142,7 +144,7 @@ final class Launcher {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(18), dp(14), dp(18), dp(14));
-        card.setBackground(round(Color.argb(175, 18, 20, 26), dp(14), Color.argb(85, 245, 183, 49)));
+        card.setBackground(round(Color.argb(175, 18, 20, 26), dp(14), Color.argb(85, 88, 196, 255)));
         statusTitle = text("", 15, TEXT, true);
         statusText = text("", 13, DIM, false);
         statusText.setPadding(0, dp(4), 0, 0);
@@ -378,7 +380,7 @@ final class Launcher {
         GradientDrawable on = round(ACCENT, dp(10), 0);
         sl.addState(new int[] { android.R.attr.state_focused }, on);
         sl.addState(new int[] { android.R.attr.state_pressed }, on);
-        sl.addState(new int[] {}, round(primary ? Color.argb(80, 245, 183, 49) : Color.argb(38, 255, 255, 255), dp(10), 0));
+        sl.addState(new int[] {}, round(primary ? Color.argb(80, 88, 196, 255) : Color.argb(38, 255, 255, 255), dp(10), 0));
         b.setBackground(sl);
         b.setOnFocusChangeListener((v, f) -> {
             ((TextView) v).setTextColor(f ? Color.rgb(14, 16, 20) : TEXT);
@@ -409,21 +411,23 @@ final class Launcher {
 
     private static final class Backdrop extends View {
         private final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
-        private final Path path = new Path();
         Backdrop(Activity a) { super(a); }
         @Override protected void onDraw(Canvas c) {
             int w = getWidth(), h = getHeight();
-            p.setShader(new LinearGradient(0, 0, w, h, Color.rgb(24, 20, 18), Color.rgb(8, 8, 11), Shader.TileMode.CLAMP));
-            c.drawRect(0, 0, w, h, p);
-            p.setShader(new LinearGradient(0, h, w * 0.6f, 0, Color.argb(85, 245, 183, 49), Color.argb(0, 245, 183, 49), Shader.TileMode.CLAMP));
-            path.reset();
-            path.moveTo(w * 0.04f, h); path.lineTo(w * 0.16f, h); path.lineTo(w * 0.58f, 0); path.lineTo(w * 0.46f, 0); path.close();
-            c.drawPath(path, p);
-            p.setShader(new LinearGradient(0, h, w * 0.7f, 0, Color.argb(70, 218, 68, 48), Color.argb(0, 218, 68, 48), Shader.TileMode.CLAMP));
-            path.reset();
-            path.moveTo(w * 0.18f, h); path.lineTo(w * 0.22f, h); path.lineTo(w * 0.64f, 0); path.lineTo(w * 0.60f, 0); path.close();
-            c.drawPath(path, p);
-            p.setShader(null);
+            p.setStyle(Paint.Style.FILL);
+            p.setShader(new LinearGradient(0, 0, 0, h, Color.rgb(13, 22, 34), Color.rgb(5, 8, 13), Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h, p); p.setShader(null);
+            p.setColor(Color.argb(38, 88, 196, 255));
+            float step = Math.max(28f, w / 28f);
+            for (float x = step; x < w; x += step)
+                for (float y = step; y < h; y += step) c.drawCircle(x, y, 1.6f, p);
+            p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(2f, h * 0.006f));
+            p.setColor(Color.argb(70, 88, 196, 255));
+            c.drawCircle(w * 0.82f, h * 0.30f, h * 0.34f, p);
+            p.setColor(Color.argb(35, 88, 196, 255));
+            c.drawCircle(w * 0.82f, h * 0.30f, h * 0.46f, p);
+            p.setStyle(Paint.Style.FILL); p.setColor(Color.argb(200, 88, 196, 255));
+            c.drawRect(0, h - Math.max(3f, h * 0.008f), w * 0.38f, h, p);
         }
     }
 }
