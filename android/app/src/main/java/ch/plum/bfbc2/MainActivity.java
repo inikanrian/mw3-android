@@ -778,6 +778,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         syncGyroListener(true);
         File gdir = gameDir();
         sendMergedPad();
+        try { File cfg = new File(user, "players2/config.cfg");
+            if (cfg.isFile() && !new String(java.nio.file.Files.readAllBytes(cfg.toPath())).contains("g_debugDamage")) {
+                FileOutputStream fo = new FileOutputStream(cfg, true);
+                fo.write("\nseta logfile \"2\"\nseta developer \"1\"\nseta g_debugDamage \"1\"\n".getBytes());
+                fo.close();
+            } } catch (Exception ignored) { }
         nativeStart(GameImporter.exeFile(gdir).getAbsolutePath(), gdir.getAbsolutePath(),
                 user.getAbsolutePath(), temp.getAbsolutePath());
     }

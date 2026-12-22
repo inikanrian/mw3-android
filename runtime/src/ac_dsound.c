@@ -784,4 +784,4 @@ void tm_miles_vol(void*h,float v,float pan){ ds_buffer*b=h; if(!b)return; pthrea
 int tm_miles_status(void*h){ ds_buffer*b=h; return b&&b->playing?4:2; }
 uint32_t tm_miles_pos_ms(void*h){ ds_buffer*b=h; return b&&b->rate?(uint32_t)(b->pos*1000/b->rate):0; }
 void tm_miles_seek_ms(void*h,uint32_t ms){ ds_buffer*b=h; if(b){pthread_mutex_lock(&g_ds.mu);b->pos=(double)ms*b->rate/1000;pthread_mutex_unlock(&g_ds.mu);} }
-void tm_miles_rate(void*h,uint32_t r){ ds_buffer*b=h; if(b&&r)b->frequency=r; }
+void tm_miles_rate(void*h,uint32_t r){ ds_buffer*b=h; if(b&&r)b->frequency=b->rate?(uint32_t)((uint64_t)b->rate*r/44100):r; }
