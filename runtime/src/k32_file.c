@@ -1025,6 +1025,14 @@ static void shim_MoveFileA(void) {
     if (rename(ha, hb)) { tm_set_last_error(win_err(errno)); RET(0, 2); }
     RET(1, 2);
 }
+static void shim_MoveFileExA(void) {
+    char ha[2048], hb[2048];
+    tm_path_to_host(ARGS(0), ha, sizeof ha); tm_path_to_host(ARGS(1), hb, sizeof hb);
+    mkdirs_parent(hb); int r=rename(ha,hb)==0;
+    TM_INFO("MoveFileExA %s -> %s = %d",ha,hb,r);
+    if(!r)tm_set_last_error(win_err(errno));
+    RET(r, 3);
+}
 static void shim_CopyFileA(void) {
     char ha[2048], hb[2048]; struct stat st;
     tm_path_to_host(ARGS(0), ha, sizeof ha); tm_path_to_host(ARGS(1), hb, sizeof hb);
@@ -1185,7 +1193,7 @@ static const tm_shim_def k32_file_shims[] = {
     K(SearchPathW), K(GetDriveTypeW), K(GetDiskFreeSpaceExW), K(GetVolumeInformationW), K(FindFirstVolumeW),
     K(FindNextVolumeW), K(FindVolumeClose), K(FindFirstFileW), K(FindFirstFileExW), K(FindNextFileW), K(FindClose),
     K(CreateFileMappingW), K(CreateFileMappingA), K(OpenFileMappingA), K(MapViewOfFile), K(UnmapViewOfFile), K(GetPrivateProfileStringA),
-    K(FindFirstFileA), K(FindNextFileA), K(CreateDirectoryA), K(RemoveDirectoryA), K(DeleteFileA), K(MoveFileA),
+    K(FindFirstFileA), K(FindNextFileA), K(CreateDirectoryA), K(RemoveDirectoryA), K(DeleteFileA), K(MoveFileA), K(MoveFileExA),
     K(CopyFileA), K(GetCurrentDirectoryA), K(SetCurrentDirectoryA), K(SetCurrentDirectoryW), K(GetTempPathA), K(GetDriveTypeA),
     K(GetLogicalDriveStringsA), K(GetFileSize), K(LockFile), K(UnlockFile), K(LockFileEx), K(GetOverlappedResult),
     K(GetPrivateProfileIntA), K(GetPrivateProfileSectionNamesA), K(GetPrivateProfileSectionA), K(WritePrivateProfileStringA),

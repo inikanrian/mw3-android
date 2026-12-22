@@ -63,6 +63,23 @@ static void miles_open_stream(void){
   FILE*f=fopen(path,"rb");if(f){fseek(f,0,SEEK_END);mlen=ftell(f);fseek(f,0,SEEK_SET);
    mp3=malloc(mlen?mlen:1);if(fread(mp3,1,mlen,f)!=mlen){free(mp3);mp3=0;}fclose(f);}}
  if(!mp3){TM_INFO("AIL stream not found %s",want);RET(0,3);return;}
+ if(mlen>44&&!memcmp(mp3,"RIFF",4)){
+  int wch=2,wbits=16;uint32_t wrate=44100;uint8_t*data=0;uint32_t dlen=0;
+  for(uint32_t o=12;o+8<=mlen;){uint32_t csz=rd32le(mp3+o+4);
+   if(!memcmp(mp3+o,"fmt ",4)){wch=rd16le(mp3+o+10);wrate=rd32le(mp3+o+12);wbits=rd16le(mp3+o+22);}
+   if(!memcmp(mp3+o,"data",4)){data=mp3+o+8;dlen=csz;if(o+8+dlen>mlen)dlen=mlen-o-8;break;}
+   o+=8+csz+(csz&1);}
+  if(!data||wbits!=16){free(mp3);TM_INFO("AIL wav bad %s bits=%d",want,wbits);RET(0,3);return;}
+  uint32_t va=tm_galloc(dlen);memcpy(G2H(va),data,dlen);free(mp3);
+  TM_INFO("AIL stream ok %s wav pcm=%u ch=%d rate=%u",want,dlen,wch,wrate);
+  if(g_nscache<16){snprintf(g_scache[g_nscache].path,256,"%s",want);
+   g_scache[g_nscache].va=va;g_scache[g_nscache].len=dlen;
+   g_scache[g_nscache].ch=wch;g_scache[g_nscache].rate=wrate;g_nscache++;}
+  uint32_t h=tm_galloc(64);memset(G2H(h),0,64);
+  if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}
+  tm_miles_set(miles_of(h),va,dlen,wch,16,wrate);
+  RET(h,3);return;
+ }
  mp3dec_t dec;mp3dec_init(&dec);
  uint32_t cap=1<<20,used=0;int16_t*pcm=malloc(cap*2);int ch=2;uint32_t rate=44100;
  uint32_t off=0;static int16_t frame[MINIMP3_MAX_SAMPLES_PER_FRAME];
