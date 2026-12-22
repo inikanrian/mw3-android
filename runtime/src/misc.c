@@ -864,6 +864,7 @@ static void gen2_StringFromGUID2(void){ RET(0,3); }
 static void gen2_SteamAPI_RestartAppIfNecessary(void){ RETC(0); }
 static void gen2_GetSystemDirectoryW(void){ const char*t="C:\\Windows\\System32"; if(ARG(0)){int i;for(i=0;t[i];i++)wr16(ARG(0)+i*2,t[i]);wr16(ARG(0)+i*2,0);} RET(19,2); }
 static void gen2_GetWindowsDirectoryW(void){ const char*t="C:\\Windows\\System32"; if(ARG(0)){int i;for(i=0;t[i];i++)wr16(ARG(0)+i*2,t[i]);wr16(ARG(0)+i*2,0);} RET(19,2); }
+static void miles_alloc(void),miles_resume(void),miles_stop(void),miles_status(void),miles_vol(void),miles_loop(void),miles_seek(void),miles_rate(void),miles_pos(void),miles_info(void);
 static const tm_shim_def misc_shims[] = {
 #define A(n) TM_SHIM("advapi32.dll", n)
     A(RegOpenKeyA), A(RegOpenKeyW), A(RegOpenKeyExA), A(RegOpenKeyExW), A(RegQueryValueExA), A(RegQueryValueExW), A(RegEnumValueW), A(RegCloseKey), A(CryptAcquireContextW),
@@ -923,17 +924,17 @@ static const tm_shim_def misc_shims[] = {
 { "mss32.dll", "_AIL_open_digital_driver@16", gen__AIL_open_digital_driver_16 },
 { "mss32.dll", "_AIL_speaker_configuration@20", gen__AIL_speaker_configuration_20 },
 { "mss32.dll", "_AIL_stream_status@4", gen__AIL_stream_status_4 },
-{ "mss32.dll", "_AIL_sample_status@4", gen__AIL_sample_status_4 },
+{ "mss32.dll", "_AIL_sample_status@4", miles_status },
 { "mss32.dll", "_AIL_sample_3D_position@16", gen__AIL_sample_3D_position_16 },
 { "mss32.dll", "_AIL_sample_volume_pan@12", gen__AIL_sample_volume_pan_12 },
-{ "mss32.dll", "_AIL_sample_ms_position@12", gen__AIL_sample_ms_position_12 },
-{ "mss32.dll", "_AIL_set_sample_volume_levels@12", gen__AIL_set_sample_volume_levels_12 },
+{ "mss32.dll", "_AIL_sample_ms_position@12", miles_pos },
+{ "mss32.dll", "_AIL_set_sample_volume_levels@12", miles_vol },
 { "mss32.dll", "_AIL_sample_volume_levels@12", gen__AIL_sample_volume_levels_12 },
 { "mss32.dll", "_AIL_set_room_type@8", gen__AIL_set_room_type_8 },
 { "mss32.dll", "_AIL_open_stream@12", gen__AIL_open_stream_12 },
 { "mss32.dll", "_AIL_stream_ms_position@12", gen__AIL_stream_ms_position_12 },
 { "mss32.dll", "_AIL_sample_playback_rate@4", gen__AIL_sample_playback_rate_4 },
-{ "mss32.dll", "_AIL_set_sample_playback_rate@8", gen__AIL_set_sample_playback_rate_8 },
+{ "mss32.dll", "_AIL_set_sample_playback_rate@8", miles_rate },
 { "mss32.dll", "_AIL_set_stream_loop_count@8", gen__AIL_set_stream_loop_count_8 },
 { "mss32.dll", "_AIL_set_sample_reverb_levels@12", gen__AIL_set_sample_reverb_levels_12 },
 { "mss32.dll", "_AIL_set_stream_ms_position@8", gen__AIL_set_stream_ms_position_8 },
@@ -943,9 +944,9 @@ static const tm_shim_def misc_shims[] = {
 { "mss32.dll", "_AIL_set_sample_channel_levels@12", gen__AIL_set_sample_channel_levels_12 },
 { "mss32.dll", "_AIL_pause_stream@8", gen__AIL_pause_stream_8 },
 { "mss32.dll", "_AIL_close_stream@4", gen__AIL_close_stream_4 },
-{ "mss32.dll", "_AIL_resume_sample@4", gen__AIL_resume_sample_4 },
-{ "mss32.dll", "_AIL_stop_sample@4", gen__AIL_stop_sample_4 },
-{ "mss32.dll", "_AIL_end_sample@4", gen__AIL_end_sample_4 },
+{ "mss32.dll", "_AIL_resume_sample@4", miles_resume },
+{ "mss32.dll", "_AIL_stop_sample@4", miles_stop },
+{ "mss32.dll", "_AIL_end_sample@4", miles_stop },
 { "mss32.dll", "_AIL_stream_sample_handle@4", gen__AIL_stream_sample_handle_4 },
 { "mss32.dll", "_AIL_set_sample_3D_position@16", gen__AIL_set_sample_3D_position_16 },
 { "mss32.dll", "_AIL_digital_CPU_percent@4", gen__AIL_digital_CPU_percent_4 },
@@ -959,16 +960,16 @@ static const tm_shim_def misc_shims[] = {
 { "mss32.dll", "_AIL_open_filter@8", gen__AIL_open_filter_8 },
 { "mss32.dll", "_AIL_set_3D_distance_factor@8", gen__AIL_set_3D_distance_factor_8 },
 { "mss32.dll", "_AIL_set_redist_directory@4", gen__AIL_set_redist_directory_4 },
-{ "mss32.dll", "_AIL_allocate_sample_handle@4", gen__AIL_allocate_sample_handle_4 },
+{ "mss32.dll", "_AIL_allocate_sample_handle@4", miles_alloc },
 { "mss32.dll", "_AIL_init_sample@12", gen__AIL_init_sample_12 },
 { "mss32.dll", "_AIL_set_DirectSound_HWND@8", gen__AIL_set_DirectSound_HWND_8 },
 { "mss32.dll", "_AIL_sample_channel_levels@8", gen__AIL_sample_channel_levels_8 },
 { "mss32.dll", "_AIL_set_3D_rolloff_factor@8", gen__AIL_set_3D_rolloff_factor_8 },
 { "mss32.dll", "_AIL_size_processed_digital_audio@16", gen__AIL_size_processed_digital_audio_16 },
 { "mss32.dll", "_AIL_process_digital_audio@24", gen__AIL_process_digital_audio_24 },
-{ "mss32.dll", "_AIL_set_sample_info@8", gen__AIL_set_sample_info_8 },
-{ "mss32.dll", "_AIL_set_sample_loop_count@8", gen__AIL_set_sample_loop_count_8 },
-{ "mss32.dll", "_AIL_set_sample_ms_position@8", gen__AIL_set_sample_ms_position_8 },
+{ "mss32.dll", "_AIL_set_sample_info@8", miles_info },
+{ "mss32.dll", "_AIL_set_sample_loop_count@8", miles_loop },
+{ "mss32.dll", "_AIL_set_sample_ms_position@8", miles_seek },
 { "mss32.dll", "_AIL_set_file_callbacks@16", gen__AIL_set_file_callbacks_16 },
 { "binkw32.dll", "_BinkGetError@0", gen__BinkGetError_0 },
 { "binkw32.dll", "_BinkSetIOSize@4", gen__BinkSetIOSize_4 },
@@ -988,3 +989,23 @@ void tm_misc_register(void) {
     tm_register_shims(misc_shims, sizeof misc_shims / sizeof misc_shims[0]);
     tm_user32_register();
 }
+extern void*tm_miles_new(void);extern void tm_miles_set(void*,uint32_t,uint32_t,int,int,uint32_t);
+extern void tm_miles_play(void*,int,int);extern void tm_miles_vol(void*,float,float);
+extern int tm_miles_status(void*);extern uint32_t tm_miles_pos_ms(void*);
+extern void tm_miles_seek_ms(void*,uint32_t);extern void tm_miles_rate(void*,uint32_t);
+static struct{uint32_t h;void*v;} g_miles[512];static int g_nmiles;
+static void* miles_of(uint32_t h){for(int i=0;i<g_nmiles;i++)if(g_miles[i].h==h)return g_miles[i].v;return 0;}
+static void miles_alloc(void){uint32_t h=tm_galloc(64);memset(G2H(h),0,64);
+ if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}RET(h,1);}
+static void miles_resume(void){tm_miles_play(miles_of(ARG(0)),1,-1);RET(0,1);}
+static void miles_stop(void){tm_miles_play(miles_of(ARG(0)),0,-1);RET(0,1);}
+static void miles_status(void){RET(tm_miles_status(miles_of(ARG(0))),1);}
+static void miles_vol(void){tm_miles_vol(miles_of(ARG(0)),ARGF(1),0);RET(0,3);}
+static void miles_loop(void){void*v=miles_of(ARG(0));tm_miles_play(v,tm_miles_status(v)==4,ARG(1)!=1);RET(0,2);}
+static void miles_seek(void){tm_miles_seek_ms(miles_of(ARG(0)),ARG(1));RET(0,2);}
+static void miles_rate(void){tm_miles_rate(miles_of(ARG(0)),ARG(1));RET(0,2);}
+static void miles_pos(void){uint32_t ms=tm_miles_pos_ms(miles_of(ARG(0)));if(ARG(1))wr32(ARG(1),ms);if(ARG(2))wr32(ARG(2),0);RET(ms,3);}
+static void miles_info(void){uint32_t i=ARG(1);if(i){int fmt=rd32(i);uint32_t ptr=rd32(i+4),len=rd32(i+8),rate=rd32(i+12);int bits=rd32(i+16),ch=rd32(i+20);
+ if(bits!=8&&bits!=16)bits=(fmt&2)?16:8;if(ch<1||ch>2)ch=(fmt&1)?2:1;
+ TM_INFO("AIL info fmt=%d ptr=%X len=%u rate=%u bits=%d ch=%d",fmt,ptr,len,rate,bits,ch);
+ if(fmt<=3)tm_miles_set(miles_of(ARG(0)),ptr,len,ch,bits,rate);}RET(1,2);}

@@ -759,7 +759,7 @@ static void cs_enter(uint32_t cs) {
     wr32(cs + 8, 1);
     wr32(cs + 4, 0);
 }
-static void shim_EnterCriticalSection(void) { uint32_t ow=rd32(ARG(0)+12); if (ow && ow!=tm_thread_id()) TM_INFO("EnterCS %X owner=%u", ARG(0), ow); cs_enter(ARG(0)); RET(0, 1); }
+static void shim_EnterCriticalSection(void) { cs_enter(ARG(0)); RET(0, 1); }
 static void shim_TryEnterCriticalSection(void) {
     uint32_t cs = ARG(0), me = tm_thread_id();
     uint32_t *owner_p = (uint32_t *)G2H(cs + 12);
