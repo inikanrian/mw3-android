@@ -37,11 +37,28 @@ static void shim__BinkSetSoundTrack_8(void) { RET(0, 2); }
 static void shim__BinkSetVolume_12(void) { RET(0, 3); }
 static void shim__BinkPause_8(void) { RET(0, 2); }
 static void shim__BinkWait_4(void) { RET(0, 1); }
-static void shim__BinkDoFrame_4(void) { RET(0, 1); }
+static uint32_t g_fb_out;
+static void shim__BinkDoFrame_4(void) {
+    if (g_fb_out) {
+        uint32_t yw=rd32(g_fb_out+0x04), yh=rd32(g_fb_out+0x08);
+        uint32_t cw=rd32(g_fb_out+0x0C), ch=rd32(g_fb_out+0x10);
+        for (uint32_t f=0;f<2;f++) {
+            uint32_t base=g_fb_out+0x18+f*0x30;
+            uint32_t yb=rd32(base+0x04), yp=rd32(base+0x08);
+            uint32_t rb=rd32(base+0x10), rp=rd32(base+0x14);
+            uint32_t bb=rd32(base+0x1C), bp=rd32(base+0x20);
+            if (yb) for (uint32_t y=0;y<yh;y++) memset(G2H(yb+y*(yp?yp:yw)),0,yw);
+            if (rb) for (uint32_t y=0;y<ch;y++) memset(G2H(rb+y*(rp?rp:cw)),128,cw);
+            if (bb) for (uint32_t y=0;y<ch;y++) memset(G2H(bb+y*(bp?bp:cw)),128,cw);
+        }
+    }
+    RET(0, 1);
+}
 static void shim__BinkNextFrame_4(void) { RET(0, 1); }
 static void shim__BinkShouldSkip_4(void) { RET(0, 1); }
 static void shim__BinkGetFrameBuffersInfo_8(void) {
     uint32_t out = ARG(1);
+    g_fb_out = out;
     if (out) {
         memset(G2H(out), 0, 0x78);
         wr32(out + 0x00, 2);  /* TotalFrames (double-buffered 0/1) */
