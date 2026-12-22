@@ -282,6 +282,13 @@ static void shim_PeekMessageW(void) {
     put_msg(out, &m);
     RET(1, 5);
 }
+int tm_user32_get_message(uint32_t out) {
+    if (g_pump_hook) g_pump_hook();
+    tm_msg m;
+    if (q_get(&m, 1)) { put_msg(out, &m); return m.msg == WM_QUIT ? 0 : 1; }
+    if (g_quit_posted) { g_quit_posted = 0; m = (tm_msg){0, WM_QUIT, g_quit_code, 0,0,0,0}; put_msg(out, &m); return 0; }
+    m = (tm_msg){0, 0, 0, 0, 0, 0, 0}; put_msg(out, &m); return 1;
+}
 static void shim_TranslateMessage(void) { RET(0, 1); }
 static void shim_TranslateAcceleratorW(void) { RET(0, 3); }
 static void shim_LoadAcceleratorsW(void) { RET(0x7700, 2); }

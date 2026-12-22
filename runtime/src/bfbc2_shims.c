@@ -240,11 +240,8 @@ static void shim_GetWindowPlacement(void) {
     }
     RET(1, 2);
 }
-static void shim_GetMessageA(void) {
-    uint32_t msg = ARG(0);
-    if (msg) memset(G2H(msg), 0, 28);
-    RET(0, 4);
-}
+extern int tm_user32_get_message(uint32_t out);
+static void shim_GetMessageA(void) { RET(tm_user32_get_message(ARG(0)), 4); }
 static void shim_SetActiveWindow(void) { RET(ARG(0), 1); }
 static void shim_GetWindowTextA(void) {
     uint32_t buf = ARG(1), cap = ARG(2);
