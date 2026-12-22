@@ -11,6 +11,7 @@
 #include <pthread.h>
 #include <dlfcn.h>
 #include <signal.h>
+#include <ucontext.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -46,7 +47,13 @@ static void status_sink(const char *line) {
 }
 
 static void on_signal(int sig, siginfo_t *si, void *uc) {
-    (void)uc;
+#if defined(__aarch64__)
+    { ucontext_t *u=(ucontext_t*)uc;
+      TM_ERR("host pc=%p lr=%p x0=%p x1=%p x2=%p x3=%p",
+        (void*)u->uc_mcontext.pc,(void*)u->uc_mcontext.regs[30],
+        (void*)u->uc_mcontext.regs[0],(void*)u->uc_mcontext.regs[1],
+        (void*)u->uc_mcontext.regs[2],(void*)u->uc_mcontext.regs[3]); }
+#endif
     uintptr_t a = (uintptr_t)si->si_addr, b = (uintptr_t)g_mem_base;
     char msg[256];
     uint32_t fn = tm_cpu_bound() ? g_cur_func : 0;
