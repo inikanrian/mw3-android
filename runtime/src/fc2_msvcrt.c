@@ -1281,8 +1281,9 @@ static void shim_localeconv(void) {
     }
     RETC(lc_va);
 }
+static void mkparents(char*h){for(char*q=h+1;*q;q++)if(*q=='/'){*q=0;mkdir(h,0755);*q='/';}}
 static void shim_remove(void) { char h[2048]; tm_path_to_host(ARGS(0), h, sizeof h); RETC((uint32_t)unlink(h)); }
-static void shim_rename(void) { char a[2048], b[2048]; tm_path_to_host(ARGS(0), a, sizeof a); tm_path_to_host(ARGS(1), b, sizeof b); RETC((uint32_t)rename(a, b)); }
+static void shim_rename(void) { char a[2048], b[2048]; tm_path_to_host(ARGS(0), a, sizeof a); tm_path_to_host(ARGS(1), b, sizeof b); mkparents(b); int r=rename(a,b); TM_INFO("rename %s -> %s = %d",a,b,r); RETC((uint32_t)r); }
 static void shim__utime64(void) { RETC(0); }
 
 /* ---------------------------------------------------------------- time */
@@ -1814,7 +1815,7 @@ static void shim__wrename(void) {
     char u1[1024], u2[1024], h1[2048], h2[2048];
     tm_w2u(ARG(0), u1, sizeof u1); tm_w2u(ARG(1), u2, sizeof u2);
     tm_path_to_host(u1, h1, sizeof h1); tm_path_to_host(u2, h2, sizeof h2);
-    RETC((uint32_t)rename(h1, h2));
+    mkparents(h2); int r=rename(h1,h2); TM_INFO("wrename %s -> %s = %d",h1,h2,r); RETC((uint32_t)r);
 }
 static void shim__wfopen(void) {
     char u1[1024], u2[64];
