@@ -230,7 +230,6 @@ void tm_eh_raise(uint32_t obj, uint32_t ti, uint32_t from) {
         for (uint32_t rn = rd32(teb); rn && rn != 0xFFFFFFFFu; rn = rd32(rn)) {
             uint32_t h = rd32(rn+4), fn = rd32(rn+8);
             if (rd32(h) != 0x0824448Bu) continue;
-            if (rd32(fn + 8) == 0xE06D7363u) continue; /* __CxxDetectRethrow: always returns 0 */
             TM_INFO("eh dispatch rn=%08X fn=%08X", rn, fn);
             uint32_t disp = tm_call_guest(fn, 4, rec, rn, ctx, 0);
             TM_INFO("eh dispatch fn=%08X disposition=%u", fn, disp);
