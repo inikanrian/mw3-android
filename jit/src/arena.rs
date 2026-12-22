@@ -107,12 +107,18 @@ impl CodeTable {
             }
             if cur == 0
                 && slot
+                    .fn_ptr
+                    .compare_exchange(ptr::null_mut(), ptr_val, Ordering::AcqRel, Ordering::Relaxed)
+                    .is_ok()
+            {
+                // fn_ptr published BEFORE target: slot_va==VA implies fn_ptr valid.
+                if slot
                     .target
                     .compare_exchange(0, target, Ordering::AcqRel, Ordering::Relaxed)
                     .is_ok()
-            {
-                slot.fn_ptr.store(ptr_val, Ordering::Release);
-                return;
+                {
+                    return;
+                }
             }
         }
         self.fallback.lock().unwrap().insert(target, func);
