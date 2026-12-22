@@ -780,7 +780,7 @@ static void shim_VR_GetGenericInterface(void) { if (ARG(1)) wr32(ARG(1), 108); R
 static void shim_VR_GetVRInitErrorAsSymbol(void) { static uint32_t s; if (!s) s = tm_gstrdup("VRInitError_Init_HmdNotFound"); RETC(s); }
 
 static void gen__AIL_set_preference_8(void){ RET(0,2); }
-static void gen__AIL_open_digital_driver_16(void){ RET(sm_buf(),4); }
+static void gen__AIL_open_digital_driver_16(void){ TM_INFO("gen__AIL_open_digital_driver_16 %X %X",ARG(0),ARG(1)); RET(sm_buf(),4); }
 static void gen__AIL_speaker_configuration_20(void){ RET(sm_buf(),5); }
 static void gen__AIL_stream_status_4(void){ RET(2,1); }
 static void gen__AIL_sample_status_4(void){ RET(2,1); }
@@ -790,7 +790,7 @@ static void gen__AIL_sample_ms_position_12(void){ RET(0,3); }
 static void gen__AIL_set_sample_volume_levels_12(void){ RET(0,3); }
 static void gen__AIL_sample_volume_levels_12(void){ RET(0,3); }
 static void gen__AIL_set_room_type_8(void){ RET(0,2); }
-static void gen__AIL_open_stream_12(void){ RET(sm_buf(),3); }
+static void gen__AIL_open_stream_12(void){ TM_INFO("gen__AIL_open_stream_12 %X %X",ARG(0),ARG(1)); RET(sm_buf(),3); }
 static void gen__AIL_stream_ms_position_12(void){ RET(0,3); }
 static void gen__AIL_sample_playback_rate_4(void){ RET(44100,1); }
 static void gen__AIL_set_sample_playback_rate_8(void){ RET(0,2); }
@@ -810,7 +810,7 @@ static void gen__AIL_stream_sample_handle_4(void){ RET(sm_buf(),1); }
 static void gen__AIL_set_sample_3D_position_16(void){ RET(0,4); }
 static void gen__AIL_digital_CPU_percent_4(void){ RET(1,1); }
 static void gen__AIL_shutdown_0(void){ RET(0,0); }
-static void gen__AIL_startup_0(void){ RET(1,0); }
+static void gen__AIL_startup_0(void){ TM_INFO("gen__AIL_startup_0 %X %X",ARG(0),ARG(1)); RET(1,0); }
 static void gen__AIL_last_error_0(void){ RET(sm_buf(),0); }
 static void gen__AIL_set_sample_processor_12(void){ RET(0,3); }
 static void gen__AIL_sample_processor_8(void){ RET(sm_buf(),2); }
@@ -820,12 +820,12 @@ static void gen__AIL_open_filter_8(void){ RET(sm_buf(),2); }
 static void gen__AIL_set_3D_distance_factor_8(void){ RET(0,2); }
 static void gen__AIL_set_redist_directory_4(void){ RET(sm_buf(),1); }
 static void gen__AIL_allocate_sample_handle_4(void){ RET(sm_buf(),1); }
-static void gen__AIL_init_sample_12(void){ RET(1,3); }
-static void gen__AIL_set_DirectSound_HWND_8(void){ RET(1,2); }
+static void gen__AIL_init_sample_12(void){ TM_INFO("gen__AIL_init_sample_12 %X %X",ARG(0),ARG(1)); RET(1,3); }
+static void gen__AIL_set_DirectSound_HWND_8(void){ TM_INFO("gen__AIL_set_DirectSound_HWND_8 %X %X",ARG(0),ARG(1)); RET(1,2); }
 static void gen__AIL_sample_channel_levels_8(void){ if(ARG(1)) wr32(ARG(1),2); RET(0,2); }
 static void gen__AIL_set_3D_rolloff_factor_8(void){ RET(0,2); }
 static void gen__AIL_size_processed_digital_audio_16(void){ RET(65536,4); }
-static void gen__AIL_process_digital_audio_24(void){ RET((int32_t)ARG(1) > 0 ? ARG(1) : 1, 6); }
+static void gen__AIL_process_digital_audio_24(void){ TM_INFO("gen__AIL_process_digital_audio_24 %X %X",ARG(0),ARG(1)); RET((int32_t)ARG(1) > 0 ? ARG(1) : 1, 6); }
 static void gen__AIL_set_sample_info_8(void){ RET(1,2); }
 static void gen__AIL_set_sample_loop_count_8(void){ RET(0,2); }
 static void gen__AIL_set_sample_ms_position_8(void){ RET(0,2); }
@@ -999,9 +999,9 @@ extern int tm_miles_status(void*);extern uint32_t tm_miles_pos_ms(void*);
 extern void tm_miles_seek_ms(void*,uint32_t);extern void tm_miles_rate(void*,uint32_t);
 static struct{uint32_t h;void*v;} g_miles[512];static int g_nmiles;
 static void* miles_of(uint32_t h){for(int i=0;i<g_nmiles;i++)if(g_miles[i].h==h)return g_miles[i].v;return 0;}
-static void miles_alloc(void){uint32_t h=tm_galloc(64);memset(G2H(h),0,64);
+static void miles_alloc(void){ TM_INFO("AIL alloc");uint32_t h=tm_galloc(64);memset(G2H(h),0,64);
  if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}RET(h,1);}
-static void miles_resume(void){tm_miles_play(miles_of(ARG(0)),1,-1);RET(0,1);}
+static void miles_resume(void){ TM_INFO("AIL resume %X",ARG(0));tm_miles_play(miles_of(ARG(0)),1,-1);RET(0,1);}
 static void miles_stop(void){tm_miles_play(miles_of(ARG(0)),0,-1);RET(0,1);}
 static void miles_status(void){RET(tm_miles_status(miles_of(ARG(0))),1);}
 static void miles_vol(void){tm_miles_vol(miles_of(ARG(0)),ARGF(1),0);RET(0,3);}
