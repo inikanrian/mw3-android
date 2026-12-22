@@ -278,7 +278,7 @@ static void shim_PeekMessageW(void) {
         if (flags & 1) g_quit_posted = 0;
         RET(1, 5);
     }
-    if (!q_get(&m, flags & 1)) RET(0, 5);
+    if (!q_get(&m, flags & 1)) RET(0, 5); { static int pc; if(pc++<60) TM_INFO("Peek msg=%04X wp=%X lp=%08X rm=%u",m.msg,m.wparam,m.lparam,flags&1); }
     put_msg(out, &m);
     RET(1, 5);
 }
@@ -298,7 +298,7 @@ static void shim_DispatchMessageW(void) {
         }
     }
     if (msg == WM_TIMER && lp) RET(tm_call_guest(lp, 4, hwnd, msg, wp, tm_guest_tick_ms()), 1);
-    RET(send_msg(hwnd, msg, wp, lp), 1);
+    { static int dc; if(dc++<60) TM_INFO("Dispatch msg=%04X wp=%X lp=%08X hwnd=%X",msg,wp,lp,hwnd); } RET(send_msg(hwnd, msg, wp, lp), 1);
 }
 static void shim_PostQuitMessage(void) { g_quit_posted = 1; g_quit_code = ARG(0); RET(0, 1); }
 static void shim_SetTimer(void) { RET(ARG(1) ? ARG(1) : 1, 4); }
