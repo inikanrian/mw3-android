@@ -3,8 +3,8 @@
      "|"-separated strings are the choices of one setting, in the order the code expects. -->
 <resources>
     <string name="app_name">"MW3"</string>
-    <string name="app_subtitle">"Call of Duty: Modern Warfare 3 (PC) · Android · Static Recompilation"</string>
-    <string name="app_subtitle_lazy">"Call of Duty: Modern Warfare 3 (PC) · Android · Lazy JIT"</string>
+    <string name="app_subtitle">"PC Native Port</string>
+    <string name="app_subtitle_lazy">"PC Native Port</string>
     <string name="plum_credit_desc">"Ported by inikanrian — tap to open github.com/inikanrian/mw3-android"</string>
     <string name="btn_clear_jit">"CLEAR JIT / SHADER CACHE"</string>
     <string name="btn_clear_jit_size">"CLEAR CACHE (%1$s)"</string>
@@ -23,11 +23,11 @@
     <string name="status_import_failed">"Import not completed"</string>
     <string name="import_eta">" · %1$d:%2$02d left"</string>
     <string name="import_progress">"%1$.2f / %2$.2f GB · %3$.0f MB/s%4$s\n%5$s"</string>
-    <string name="btn_play">"PLAY"</string>
-    <string name="btn_import">"IMPORT GAME DATA"</string>
+    <string name="btn_play">"▶   Play                                           ›"</string>
+    <string name="btn_import">"▣   Import Game                              ›"</string>
     <string name="btn_reimport">"IMPORT GAME DATA AGAIN"</string>
-    <string name="btn_settings">"SETTINGS"</string>
-    <string name="btn_quit">"QUIT"</string>
+    <string name="btn_settings">"⚙   Settings                                   ›"</string>
+    <string name="btn_quit">"✕   Quit                                           ›"</string>
     <string name="btn_cancel">"CANCEL"</string>
     <string name="btn_back">"BACK"</string>
     <string name="import_info">"Pick the root folder of your PC installation of Call of Duty: Modern Warfare 3 (the folder containing BFBC2Game.exe, main/ and zone/, e.g. on an SD card or in Downloads) or a ZIP/ZIP64 archive of that folder. Only the files needed to play are copied (about 8.5 GB)."</string>

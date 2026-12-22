@@ -71,7 +71,7 @@ final class Launcher {
 
         LinearLayout row = new LinearLayout(a);
         row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setPadding(dp(44), dp(24), dp(44), dp(24));
+        row.setPadding(dp(40), dp(20), dp(40), dp(20));
 
         // Left column: Title + official inikanrian banner logo (>= 180 dp height for crisp URL readability)
         LinearLayout left = new LinearLayout(a);
@@ -119,7 +119,7 @@ final class Launcher {
             int avail = (r - l) - t1.getPaddingLeft() - t1.getPaddingRight();
             if (avail <= 0 || r - l == or - ol) return;
             Paint pt = new Paint(t1.getPaint());
-            float full = 40 * a.getResources().getDisplayMetrics().scaledDensity;
+            float full = 54 * a.getResources().getDisplayMetrics().scaledDensity;
             pt.setTextSize(full);
             float w = pt.measureText("MODERN WARFARE 3") * 1.12f;
             float size = w > avail ? full * avail / w : full;
@@ -144,7 +144,7 @@ final class Launcher {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setPadding(dp(18), dp(14), dp(18), dp(14));
-        card.setBackground(round(Color.argb(175, 18, 20, 26), dp(14), Color.argb(85, 88, 196, 255)));
+        card.setBackground(round(Color.argb(205, 7, 17, 27), dp(10), Color.argb(75, 88, 196, 255)));
         statusTitle = text("", 15, TEXT, true);
         statusText = text("", 13, DIM, false);
         statusText.setPadding(0, dp(4), 0, 0);
@@ -164,7 +164,7 @@ final class Launcher {
         sv.setFillViewport(false);
         sv.addView(panel, new FrameLayout.LayoutParams(-1, -2));
         right.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
-        row.addView(right, new LinearLayout.LayoutParams(dp(450), -1));
+        row.addView(right, new LinearLayout.LayoutParams(dp(390), -1));
 
         fl.addView(row, new FrameLayout.LayoutParams(-1, -1));
         root = fl;
@@ -380,7 +380,7 @@ final class Launcher {
         GradientDrawable on = round(ACCENT, dp(10), 0);
         sl.addState(new int[] { android.R.attr.state_focused }, on);
         sl.addState(new int[] { android.R.attr.state_pressed }, on);
-        sl.addState(new int[] {}, round(primary ? Color.argb(80, 88, 196, 255) : Color.argb(38, 255, 255, 255), dp(10), 0));
+        sl.addState(new int[] {}, round(primary ? Color.argb(110, 0, 145, 210) : Color.argb(150, 9, 19, 29), dp(8), primary ? ACCENT : Color.argb(55, 88, 196, 255)));
         b.setBackground(sl);
         b.setOnFocusChangeListener((v, f) -> {
             ((TextView) v).setTextColor(f ? Color.rgb(14, 16, 20) : TEXT);
@@ -415,19 +415,19 @@ final class Launcher {
         @Override protected void onDraw(Canvas c) {
             int w = getWidth(), h = getHeight();
             p.setStyle(Paint.Style.FILL);
-            p.setShader(new LinearGradient(0, 0, 0, h, Color.rgb(13, 22, 34), Color.rgb(5, 8, 13), Shader.TileMode.CLAMP));
+            p.setShader(new LinearGradient(0, 0, 0, h, Color.rgb(4, 13, 24), Color.rgb(2, 6, 12), Shader.TileMode.CLAMP));
             c.drawRect(0, 0, w, h, p); p.setShader(null);
-            p.setColor(Color.argb(38, 88, 196, 255));
-            float step = Math.max(28f, w / 28f);
+            p.setColor(Color.argb(20, 88, 196, 255));
+            float step = Math.max(34f, w / 22f);
             for (float x = step; x < w; x += step)
                 for (float y = step; y < h; y += step) c.drawCircle(x, y, 1.6f, p);
             p.setStyle(Paint.Style.STROKE); p.setStrokeWidth(Math.max(2f, h * 0.006f));
-            p.setColor(Color.argb(70, 88, 196, 255));
-            c.drawCircle(w * 0.82f, h * 0.30f, h * 0.34f, p);
-            p.setColor(Color.argb(35, 88, 196, 255));
-            c.drawCircle(w * 0.82f, h * 0.30f, h * 0.46f, p);
+            p.setColor(Color.argb(95, 70, 180, 255));
+            c.drawCircle(w * 0.79f, h * 0.52f, h * 0.58f, p); c.drawCircle(w * 0.79f, h * 0.52f, h * 0.50f, p);
+            p.setColor(Color.argb(45, 70, 180, 255));
+            c.drawCircle(w * 0.79f, h * 0.52f, h * 0.72f, p); c.drawCircle(w * 0.79f, h * 0.52f, h * 0.86f, p);
             p.setStyle(Paint.Style.FILL); p.setColor(Color.argb(200, 88, 196, 255));
-            c.drawRect(0, h - Math.max(3f, h * 0.008f), w * 0.38f, h, p);
+            c.drawRect(0, h - Math.max(3f, h * 0.008f), w * 0.16f, h, p);
         }
     }
 }
