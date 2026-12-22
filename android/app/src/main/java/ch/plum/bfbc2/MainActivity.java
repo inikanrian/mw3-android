@@ -236,11 +236,11 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         boolean[] pwmPrev = new boolean[4]; int[] pwmKey = {'W','S','A','D'};
         Runnable[] pwm = new Runnable[1];
         pwm[0] = () -> { int lx = touchState[4], ly = touchState[5];
-            float ph = (SystemClock.uptimeMillis() % 96) / 96f;
+            float ph = (SystemClock.uptimeMillis() % 288) / 288f;
             boolean[] cur = {ly > 6000 && ph < ly / 32767f, ly < -6000 && ph < -ly / 32767f,
                              lx < -6000 && ph < -lx / 32767f, lx > 6000 && ph < lx / 32767f};
             for (int i = 0; i < 4; i++) if (cur[i] != pwmPrev[i]) { pwmPrev[i] = cur[i]; nativeKey(pwmKey[i], cur[i]); }
-            ui.postDelayed(pwm[0], 16); };
+            ui.postDelayed(pwm[0], 48); };
         ui.postDelayed(pwm[0], 16); };
         ui.postDelayed(tick[0], 500);
 

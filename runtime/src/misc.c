@@ -790,7 +790,7 @@ static void gen__AIL_sample_ms_position_12(void){ RET(0,3); }
 static void gen__AIL_set_sample_volume_levels_12(void){ RET(0,3); }
 static void gen__AIL_sample_volume_levels_12(void){ RET(0,3); }
 static void gen__AIL_set_room_type_8(void){ RET(0,2); }
-static void gen__AIL_open_stream_12(void){ TM_INFO("gen__AIL_open_stream_12 %X %X",ARG(0),ARG(1)); RET(sm_buf(),3); }
+static void gen__AIL_open_stream_12(void){ static int n; if(n++<20) TM_INFO("AIL stream file=%.80s mem=%d",(char*)G2H(ARG(1)),ARG(2)); RET(sm_buf(),3); }
 static void gen__AIL_stream_ms_position_12(void){ RET(0,3); }
 static void gen__AIL_sample_playback_rate_4(void){ RET(44100,1); }
 static void gen__AIL_set_sample_playback_rate_8(void){ RET(0,2); }
