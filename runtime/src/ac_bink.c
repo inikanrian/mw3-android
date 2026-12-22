@@ -39,6 +39,7 @@ static void shim__BinkPause_8(void) { RET(0, 2); }
 static void shim__BinkWait_4(void) { RET(0, 1); }
 static uint32_t g_fb_out;
 static void shim__BinkDoFrame_4(void) {
+    TM_INFO("BinkDoFrame fb=%X",g_fb_out);
     if (g_fb_out) {
         uint32_t yw=rd32(g_fb_out+0x04), yh=rd32(g_fb_out+0x08);
         uint32_t cw=rd32(g_fb_out+0x0C), ch=rd32(g_fb_out+0x10);
@@ -77,7 +78,13 @@ static void shim__BinkGetFrameBuffersInfo_8(void) {
     }
     RET(0, 2);
 }
-static void shim__BinkCopyToBuffer_28(void) { RET(0, 7); }
+static void shim__BinkCopyToBuffer_28(void) {
+    uint32_t dest=ARG(1), pitch=ARG(2), height=ARG(3);
+    TM_INFO("BinkCopyToBuffer dest=%X pitch=%u h=%u flags=%X",dest,pitch,height,ARG(6));
+    if (dest && pitch && height && pitch<8192 && height<4096)
+        for (uint32_t y=0;y<height;y++) memset(G2H(dest+y*pitch),0,pitch);
+    RET(0, 7);
+}
 #define B(n, s) { "binkw32.dll", "_" #n "@" #s, shim__##n##_##s }
 static const tm_shim_def bink_shims[] = {
     B(BinkOpen, 8), B(BinkClose, 4), B(BinkSetSoundSystem, 8), B(BinkOpenDirectSound, 4), B(BinkSetMemory, 8),

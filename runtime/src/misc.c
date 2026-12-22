@@ -865,7 +865,7 @@ static void gen2_SteamAPI_RestartAppIfNecessary(void){ RETC(0); }
 static void gen2_GetSystemDirectoryW(void){ const char*t="C:\\Windows\\System32"; if(ARG(0)){int i;for(i=0;t[i];i++)wr16(ARG(0)+i*2,t[i]);wr16(ARG(0)+i*2,0);} RET(19,2); }
 static void gen2_GetWindowsDirectoryW(void){ const char*t="C:\\Windows\\System32"; if(ARG(0)){int i;for(i=0;t[i];i++)wr16(ARG(0)+i*2,t[i]);wr16(ARG(0)+i*2,0);} RET(19,2); }
 static void miles_alloc(void),miles_resume(void),miles_stop(void),miles_status(void),miles_vol(void),miles_loop(void),miles_seek(void),miles_rate(void),miles_pos(void),miles_info(void);
-static void miles_resume(void);static void miles_stop(void);static void miles_open_stream(void),miles_pause_stream(void),miles_stream_handle(void);
+static void miles_resume(void);static void miles_stop(void);static void miles_open_stream(void),miles_pause_stream(void),miles_stream_handle(void),miles_stream_info(void);
 static const tm_shim_def misc_shims[] = {
 #define A(n) TM_SHIM("advapi32.dll", n)
     A(RegOpenKeyA), A(RegOpenKeyW), A(RegOpenKeyExA), A(RegOpenKeyExW), A(RegQueryValueExA), A(RegQueryValueExW), A(RegEnumValueW), A(RegCloseKey), A(CryptAcquireContextW),
@@ -939,7 +939,7 @@ static const tm_shim_def misc_shims[] = {
 { "mss32.dll", "_AIL_set_stream_loop_count@8", miles_loop },
 { "mss32.dll", "_AIL_set_sample_reverb_levels@12", gen__AIL_set_sample_reverb_levels_12 },
 { "mss32.dll", "_AIL_set_stream_ms_position@8", miles_seek },
-{ "mss32.dll", "_AIL_stream_info@20", gen__AIL_stream_info_20 },
+{ "mss32.dll", "_AIL_stream_info@20", miles_stream_info },
 { "mss32.dll", "_AIL_set_sample_3D_distances@16", gen__AIL_set_sample_3D_distances_16 },
 { "mss32.dll", "_AIL_set_speaker_configuration@16", gen__AIL_set_speaker_configuration_16 },
 { "mss32.dll", "_AIL_set_sample_channel_levels@12", gen__AIL_set_sample_channel_levels_12 },
@@ -1003,7 +1003,7 @@ static void miles_alloc(void){ TM_INFO("AIL alloc");uint32_t h=tm_galloc(64);mem
  if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}RET(h,1);}
 static void miles_resume(void){ TM_INFO("AIL resume %X",ARG(0));tm_miles_play(miles_of(ARG(0)),1,-1);RET(0,1);}
 static void miles_stop(void){tm_miles_play(miles_of(ARG(0)),0,-1);RET(0,1);}
-static void miles_status(void){RET(tm_miles_status(miles_of(ARG(0))),1);}
+static void miles_status(void){void*v=miles_of(ARG(0));int st=tm_miles_status(v);if(st==2&&v&&tm_miles_pos_ms(v)==0)st=8;RET(st,1);}
 static void miles_vol(void){tm_miles_vol(miles_of(ARG(0)),ARGF(1),0);RET(0,3);}
 static void miles_loop(void){void*v=miles_of(ARG(0));tm_miles_play(v,tm_miles_status(v)==4,ARG(1)!=1);RET(0,2);}
 static void miles_seek(void){tm_miles_seek_ms(miles_of(ARG(0)),ARG(1));RET(0,2);}

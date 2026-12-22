@@ -56,6 +56,7 @@ static void miles_open_stream(void){
   uint32_t h=tm_galloc(64);memset(G2H(h),0,64);
   if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}
   tm_miles_set(miles_of(h),g_scache[i].va,g_scache[i].len,g_scache[i].ch,16,g_scache[i].rate);
+  wr32(h+32,g_scache[i].rate);wr32(h+36,g_scache[i].ch);wr32(h+40,g_scache[i].len);
   RET(h,3);return;
  }
  uint32_t mlen=0;uint8_t*mp3=iwd_read(want,&mlen);
@@ -78,6 +79,7 @@ static void miles_open_stream(void){
   uint32_t h=tm_galloc(64);memset(G2H(h),0,64);
   if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}
   tm_miles_set(miles_of(h),va,dlen,wch,16,wrate);
+  wr32(h+32,wrate);wr32(h+36,wch);wr32(h+40,dlen);
   RET(h,3);return;
  }
  mp3dec_t dec;mp3dec_init(&dec);
@@ -100,7 +102,19 @@ static void miles_open_stream(void){
  uint32_t h=tm_galloc(64);memset(G2H(h),0,64);
  if(g_nmiles<512){g_miles[g_nmiles].h=h;g_miles[g_nmiles].v=tm_miles_new();g_nmiles++;}
  tm_miles_set(miles_of(h),va,used*2,ch,16,rate);
+ wr32(h+32,rate);wr32(h+36,ch);wr32(h+40,used*2);
  RET(h,3);
 }
 static void miles_pause_stream(void){tm_miles_play(miles_of(ARG(0)),!ARG(1),-1);RET(0,2);}
 static void miles_stream_handle(void){RET(ARG(0),1);}
+
+static void miles_stream_info(void){
+ uint32_t h=ARG(0);uint32_t rate=h?rd32(h+32):44100;uint32_t ch=h?rd32(h+36):2;uint32_t len=h?rd32(h+40):0;
+ if(!rate)rate=44100;if(!ch)ch=2;
+ if(ARG(1))wr32(ARG(1),rate*ch*2);
+ if(ARG(2))wr32(ARG(2),ch==2?3:1);
+ if(ARG(3))wr32(ARG(3),ch);
+ if(ARG(4))wr32(ARG(4),len/(ch*2));
+ TM_INFO("AIL stream_info %X rate=%u ch=%u len=%u",h,rate,ch,len);
+ RET(0,5);
+}
