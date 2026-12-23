@@ -55,6 +55,11 @@ static void on_signal(int sig, siginfo_t *si, void *uc) {
         (void*)u->uc_mcontext.regs[2],(void*)u->uc_mcontext.regs[3]);
       Dl_info di; 
       if (dladdr((void*)u->uc_mcontext.pc,&di)) TM_ERR("pc in %s+%p sym=%s",di.dli_fname,(void*)((char*)u->uc_mcontext.pc-(char*)di.dli_fbase),di.dli_sname?di.dli_sname:"?");
+      { uintptr_t fp=u->uc_mcontext.regs[29];
+        for(int i=0;i<8 && fp>0x10000;i++){ uintptr_t *f=(uintptr_t*)fp; uintptr_t ret=f[1];
+          if(dladdr((void*)ret,&di)) TM_ERR("frame%d lr in %s+%p sym=%s",i,di.dli_fname,(void*)(ret-(uintptr_t)di.dli_fbase),di.dli_sname?di.dli_sname:"?");
+          else TM_ERR("frame%d lr=%p (jit?)",i,(void*)ret);
+          if(f[0]<=fp) break; fp=f[0]; } }
       if (dladdr((void*)u->uc_mcontext.regs[30],&di)) TM_ERR("lr in %s+%p sym=%s",di.dli_fname,(void*)((char*)u->uc_mcontext.regs[30]-(char*)di.dli_fbase),di.dli_sname?di.dli_sname:"?"); }
 #endif
     uintptr_t a = (uintptr_t)si->si_addr, b = (uintptr_t)g_mem_base;
