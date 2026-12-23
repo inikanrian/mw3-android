@@ -788,6 +788,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
                 fo.close();
             } } catch (Exception ignored) { }
         if (!envs.contains("TM_CMDLINE")) nativeSetEnv("TM_CMDLINE", "+set mis_cheat 1 +set developer 1 +set g_player_maxhealth 10000 +set player_damageMultiplier 0");
+        try { java.io.RandomAccessFile raf=new java.io.RandomAccessFile(GameImporter.exeFile(gdir),"rw");
+long[][] ps={{0x7cb9f,0xee},{0x1c1739,0xee},{0x1c176d,0xee},{0x1c17a1,0xee}};
+for(long[] q:ps){raf.seek(q[0]); if(raf.read()==0xe8){raf.seek(q[0]); raf.write((int)q[1]);}}
+raf.seek(0x5ecca); if(raf.read()==0x74){raf.seek(0x5ecca); raf.write(0x90); raf.write(0x90);}
+raf.seek(0x5ed9d); if(raf.read()==0xbd){raf.seek(0x5ed9d); raf.write(new byte[]{0x31,(byte)0xed,(byte)0x90,(byte)0x90,(byte)0x90});}
+raf.close(); } catch(Exception ignored) {}
         nativeStart(GameImporter.exeFile(gdir).getAbsolutePath(), gdir.getAbsolutePath(),
                 user.getAbsolutePath(), temp.getAbsolutePath());
     }
