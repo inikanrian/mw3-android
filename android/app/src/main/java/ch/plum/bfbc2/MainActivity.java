@@ -1110,7 +1110,7 @@ raf.close(); } catch(Exception ignored) {}
             if(w!=o){ nativeKey(i<14?map[i][1]:stick[i-14],w); if(i==0) nativeKey(0x0D,w); } }
         padKeys=want;
         int mb=(rt>0?1:0)|(lt>0?2:0);
-        padMouse=mb; nativeMouse(0.5f,0.5f,mb,0);
+        if(mb!=padMouse){ padMouse=mb; nativeMouse(0.5f,0.5f,mb,0); }
         if(rx!=0||ry!=0) nativeMouseDelta(rx/700,-ry/700);
     }
 }
