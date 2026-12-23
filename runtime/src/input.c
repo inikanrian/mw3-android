@@ -187,12 +187,17 @@ void tm_input_mouse_pos(int *x, int *y) {
     pthread_mutex_unlock(&g_mu);
 }
 
-/* Relative mouse delta (used by Android gyro aiming & touch look). */
+/* Relative mouse delta (used by Android gyro aiming & touch look). Moves the Windows cursor
+ * too: titles that read the mouse through GetCursorPos/SetCursorPos (MW3) only see look
+ * motion through the cursor position, not through DirectInput deltas. */
 void tm_input_mouse_delta(int dx, int dy) {
     if (!dx && !dy) return;
     pthread_mutex_lock(&g_mu);
     g_mouse.dx += dx;
     g_mouse.dy += dy;
+    g_mouse.x += dx;
+    g_mouse.y += dy;
+    g_mouse.have = 1;
     if (dx) mev_push(0, (uint32_t)dx);
     if (dy) mev_push(4, (uint32_t)dy);
     pthread_mutex_unlock(&g_mu);
@@ -245,6 +250,7 @@ static int vk_to_dik(int vk) {
     }
     return 0;
 }
+int tm_vk_to_scan(int vk) { return vk_to_dik(vk); }
 
 __attribute__((weak)) void tm_gfx_debug_cycle(void);       /* optional debug hooks of the graphics bridge */
 __attribute__((weak)) void tm_gfx_trace_request(void);

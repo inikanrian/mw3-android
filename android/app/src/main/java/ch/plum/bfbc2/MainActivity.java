@@ -116,6 +116,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         prefs = getSharedPreferences("launcher", MODE_PRIVATE);
         S.apply(this, Launcher.get(prefs, "lang"));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        setVolumeControlStream(android.media.AudioManager.STREAM_MUSIC);
 
         sensorMgr = (SensorManager) getSystemService(SENSOR_SERVICE);
         if (sensorMgr != null) gyroSensor = sensorMgr.getDefaultSensor(Sensor.TYPE_GYROSCOPE);
@@ -728,6 +729,8 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         ((View) padToggleButton.getParent()).bringToFront();
         updateTouchPad();
         overlay.setVisibility(View.VISIBLE);
+        touchPad.bringToFront();
+        ((View) padToggleButton.getParent()).bringToFront();
         overlayPinned = overlayPinned || "1".equals(Launcher.get(prefs, "log"));
 
         String envs = getIntent().getStringExtra("env");
@@ -779,12 +782,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         File gdir = gameDir();
         sendMergedPad();
         try { File cfg = new File(user, "players2/config.cfg");
-            if (cfg.isFile() && !new String(java.nio.file.Files.readAllBytes(cfg.toPath())).contains("g_debugDamage")) {
+            if (cfg.isFile() && !new String(java.nio.file.Files.readAllBytes(cfg.toPath())).contains("mis_cheat")) {
                 FileOutputStream fo = new FileOutputStream(cfg, true);
-                fo.write("\nseta logfile \"2\"\nseta developer \"1\"\nseta g_debugDamage \"1\"\n".getBytes());
+                fo.write("\nseta logfile \"2\"\nseta developer \"1\"\nseta g_debugDamage \"1\"\nseta mis_cheat \"1\"\n".getBytes());
                 fo.close();
             } } catch (Exception ignored) { }
-        if (!envs.contains("TM_CMDLINE")) nativeSetEnv("TM_CMDLINE", "+map sp_ny_harbor");
+        if (!envs.contains("TM_CMDLINE")) nativeSetEnv("TM_CMDLINE", "+set mis_cheat 1 +set developer 1");
         nativeStart(GameImporter.exeFile(gdir).getAbsolutePath(), gdir.getAbsolutePath(),
                 user.getAbsolutePath(), temp.getAbsolutePath());
     }
@@ -939,16 +942,20 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
     void assignPads() { touchOverlayOverride = false; updateTouchPad(); sendMergedPad(); }
     void updateTouchPad() {
         String mode = Launcher.get(prefs, "touch");
-        boolean show = started && (touchOverlayOverride ? touchOverlayUserState
-                : (mode.equals("on") || (mode.equals("auto") && !anyGamepad())));
+        /* auto/on both show the overlay; only an explicit "off" or the pad toggle hides it.
+         * (A stray/phantom gamepad device must never make the touch overlay disappear.) */
+        boolean show = started && (touchOverlayOverride ? touchOverlayUserState : !"off".equals(mode));
         if (show && touchPad.getVisibility() != View.VISIBLE) {
             touchPad.setVisibility(View.VISIBLE);
+            touchPad.bringToFront();
+            if (padToggleButton != null) ((View) padToggleButton.getParent()).bringToFront();
         } else if (!show && touchPad.getVisibility() == View.VISIBLE) {
             touchPad.reset(); touchPad.setVisibility(View.GONE);
             java.util.Arrays.fill(touchState, 0);
             if (started) sendMergedPad();
         }
         if (padToggleButton != null) padToggleButton.setAlpha(show ? 1.0f : 0.45f);
+        Log.i(TAG, "updateTouchPad mode=" + mode + " started=" + started + " override=" + touchOverlayOverride + "/" + touchOverlayUserState + " show=" + show);
     }
 
     @SuppressWarnings("deprecation")
@@ -1084,7 +1091,14 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         {0x0100,'G'},{0x0200,'F'},{0x0010,0x1B},{0x0020,0x09},{0x0040,0x10},{0x0080,'V'},
         {0x0001,0x26},{0x0002,0x28},{0x0004,0x25},{0x0008,0x27}};
         int want=0; for(int i=0;i<map.length;i++) if((b&map[i][0])!=0) want|=1<<i;
-        if(ly>8000)want|=1<<14; if(ly<-8000)want|=1<<15; if(lx<-8000)want|=1<<16; if(lx>8000)want|=1<<17;
+        /* Hysteresis on the stick: engage at ~24% deflection, release at ~12%, so a finger held
+         * near the threshold cannot chatter key down/up every touch sample and overflow the
+         * game's client command buffer. */
+        final int on=8000, off=4000;
+        if (ly>on || ((padKeys&(1<<14))!=0 && ly>off))  want|=1<<14;
+        if (ly<-on || ((padKeys&(1<<15))!=0 && ly<-off)) want|=1<<15;
+        if (lx<-on || ((padKeys&(1<<16))!=0 && lx<-off)) want|=1<<16;
+        if (lx>on || ((padKeys&(1<<17))!=0 && lx>off))  want|=1<<17;
         int[] stick={'W','S','A','D'};
         for(int i=0;i<18;i++){ boolean w=(want>>i&1)!=0, o=(padKeys>>i&1)!=0;
             if(w!=o){ nativeKey(i<14?map[i][1]:stick[i-14],w); if(i==0) nativeKey(0x0D,w); if(i==1) nativeKey(0x1B,w); } }

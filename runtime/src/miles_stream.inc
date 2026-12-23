@@ -48,7 +48,7 @@ static uint8_t* iwd_read(const char*want,uint32_t*outlen){
  }
  closedir(d);return res;
 }
-static struct{char path[256];uint32_t va,len;int ch;uint32_t rate;} g_scache[16];static int g_nscache;
+static struct{char path[256];uint32_t va,len;int ch;uint32_t rate;} g_scache[128];static int g_nscache;
 static void miles_open_stream(void){
  char want[256];snprintf(want,sizeof want,"%s",(char*)G2H(ARG(1)));
  for(char*p=want;*p;p++)if(*p=='\\')*p='/';
@@ -73,7 +73,7 @@ static void miles_open_stream(void){
   if(!data||wbits!=16){free(mp3);TM_INFO("AIL wav bad %s bits=%d",want,wbits);RET(0,3);return;}
   uint32_t va=tm_galloc(dlen);memcpy(G2H(va),data,dlen);free(mp3);
   TM_INFO("AIL stream ok %s wav pcm=%u ch=%d rate=%u",want,dlen,wch,wrate);
-  if(g_nscache<16){snprintf(g_scache[g_nscache].path,256,"%s",want);
+  if(g_nscache<128){snprintf(g_scache[g_nscache].path,256,"%s",want);
    g_scache[g_nscache].va=va;g_scache[g_nscache].len=dlen;
    g_scache[g_nscache].ch=wch;g_scache[g_nscache].rate=wrate;g_nscache++;}
   uint32_t h=tm_galloc(64);memset(G2H(h),0,64);
@@ -96,7 +96,7 @@ static void miles_open_stream(void){
  if(!used){free(pcm);TM_INFO("AIL stream decode empty %s",want);RET(0,3);return;}
  uint32_t va=tm_galloc(used*2);memcpy(G2H(va),pcm,used*2);free(pcm);
  TM_INFO("AIL stream ok %s pcm=%u ch=%d rate=%u",want,used*2,ch,rate);
- if(g_nscache<16){snprintf(g_scache[g_nscache].path,256,"%s",want);
+ if(g_nscache<128){snprintf(g_scache[g_nscache].path,256,"%s",want);
   g_scache[g_nscache].va=va;g_scache[g_nscache].len=used*2;
   g_scache[g_nscache].ch=ch;g_scache[g_nscache].rate=rate;g_nscache++;}
  uint32_t h=tm_galloc(64);memset(G2H(h),0,64);

@@ -319,7 +319,12 @@ static void shim_DSound_GetDeviceID(void) {
 }
 static void shim_FindWindowA(void) { RET(0, 2); }
 static void shim_ToAscii(void) { RET(0, 5); }
-static void shim_MapVirtualKeyA(void) { RET(ARG(0), 2); }
+int tm_vk_to_scan(int vk);
+static void shim_MapVirtualKeyA(void) {
+    uint32_t vk = ARG(0) & 0xFF, type = ARG(1);
+    if (type == 0) { int sc = tm_vk_to_scan((int)vk); RET(sc ? (uint32_t)(sc & 0x7F) : ARG(0), 2); }
+    RET(ARG(0), 2);
+}
 static void shim_GetSysColor(void) { RET(0x00FFFFFFu, 1); }
 static void shim_BitBlt(void) { RET(1, 9); }
 static void shim_WS2_getservbyname(void) { RET(0, 2); }

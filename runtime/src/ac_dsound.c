@@ -229,9 +229,11 @@ void tm_audio_pause(int paused) { g_paused = paused; }
  *   - an error callback asks the supervisor thread to reopen the stream;
  *   - the supervisor drives the mixer itself (into silence) whenever no callback has come for
  *     100 ms, so cursors and notifications keep going until output is back. */
-static AAudioStream *g_aa;
+static AAudioStream * volatile g_aa;
+static AAudioStream * volatile g_aa_failed;
 static volatile int g_aa_restart;
 static volatile int g_aa_use_none;
+static volatile int g_aa_cur_none;
 static volatile uint64_t g_aa_last_cb;
 static volatile uint64_t g_aa_cb_count;
 static uint64_t now_ns(void) { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec; }
@@ -244,9 +246,12 @@ static aaudio_data_callback_result_t aa_cb(AAudioStream *s, void *u, void *data,
     return AAUDIO_CALLBACK_RESULT_CONTINUE;
 }
 static void aa_err(AAudioStream *s, void *u, aaudio_result_t err) {
-    (void)s; (void)u;
+    (void)u;
+    if (s != g_aa) return;                              /* late error from a stream we already closed */
     TM_WARN("DirectSound: AAudio stream error %d (%s): reopening", err, AAudio_convertResultToText(err));
-    g_aa_restart = 1;                                    /* closing here is not allowed: the supervisor does it */
+    /* Record the failing stream; the supervisor only restarts if it is still the active one,
+     * so an error racing with a reopen can never close the freshly opened stream. */
+    g_aa_failed = s;                                     /* closing here is not allowed: the supervisor does it */
 }
 static int open_output_mode(int use_none) {
     AAudioStreamBuilder *bld = NULL; AAudioStream *st = NULL;
@@ -271,6 +276,7 @@ static int open_output_mode(int use_none) {
     AAudioStream_setBufferSizeInFrames(st, want);
     if (AAudioStream_requestStart(st) != AAUDIO_OK) { AAudioStream_close(st); return 0; }
     g_aa = st;
+    g_aa_cur_none = use_none;
     g_aa_last_cb = now_ns();
     TM_INFO("DirectSound: AAudio output %d Hz stereo float (mode=%s burst=%d buf=%d)",
             AAudioStream_getSampleRate(st), use_none ? "NONE" : "LOW_LATENCY", burst,
@@ -280,7 +286,9 @@ static int open_output_mode(int use_none) {
 static int open_output(void) {
     if (!g_aa_use_none && open_output_mode(0)) return 1;
     g_aa_use_none = 1;
-    return open_output_mode(1);
+    if (open_output_mode(1)) return 1;
+    g_aa_use_none = 0;
+    return 0;
 }
 static void *supervisor_main(void *arg) {
     (void)arg;
@@ -289,23 +297,38 @@ static void *supervisor_main(void *arg) {
     for (;;) {
         usleep(10000);
         uint64_t now = now_ns();
-        if (g_aa_restart && now >= next_try) {
-            g_aa_restart = 0;
-            if (g_aa) { AAudioStream_requestStop(g_aa); AAudioStream_close(g_aa); g_aa = NULL; }
-            if (!open_output()) { g_aa_restart = 1; next_try = now + 500000000ull; }
-        }
+        AAudioStream *failed = g_aa_failed;
+        if (failed) { g_aa_failed = NULL; if (failed == g_aa) g_aa_restart = 1; }
         if (g_aa && !g_aa_restart) {
             aaudio_stream_state_t st = AAudioStream_getState(g_aa);
-            if (st == AAUDIO_STREAM_STATE_DISCONNECTED || st == AAUDIO_STREAM_STATE_CLOSED) g_aa_restart = 1;
+            if (st == AAUDIO_STREAM_STATE_DISCONNECTED || st == AAUDIO_STREAM_STATE_CLOSED) {
+                TM_WARN("DirectSound: AAudio stream state %d, reopening", (int)st);
+                g_aa_restart = 1;
+            }
+        }
+        if (g_aa_restart && now >= next_try) {
+            AAudioStream *old = g_aa;
+            int was_none = g_aa_cur_none;
+            g_aa = NULL;                                 /* ignore late error callbacks from old stream */
+            if (old) { AAudioStream_requestStop(old); AAudioStream_close(old); }
+            g_aa_restart = 0;
+            if (old && was_none) g_aa_use_none = 0;      /* NONE failed too: try LOW_LATENCY again */
+            next_try = now + 250000000ull;               /* backoff on a flapping route */
+            if (!open_output()) {
+                g_aa_restart = 1;
+                next_try = now + 500000000ull;
+                TM_WARN("DirectSound: AAudio reopen failed; retrying");
+            }
         }
         /* no callback for 100 ms: keep the game's sound clock running ourselves; if LOW_LATENCY
-         * MMAP stalls for > 300 ms on Android 15/16 Qualcomm, automatically fall back to NONE. */
+         * MMAP stalls for a sustained period (heavy-load hitches are brief), try NONE. */
         uint64_t last = g_aa_last_cb, age = last < now ? now - last : 0;
-        if (!g_paused && g_aa && !g_aa_use_none && age > 300000000ull) {
+        if (!g_paused && g_aa && !g_aa_use_none && age > 2000000000ull) {
             TM_WARN("DirectSound: LOW_LATENCY AAudio stalled %llu ms; falling back to PERFORMANCE_MODE_NONE",
                     (unsigned long long)(age / 1000000ull));
             g_aa_use_none = 1;
             g_aa_restart = 1;
+            next_try = now;
         }
         if (!g_paused && age > 100000000ull) {
             static uint64_t warned;
