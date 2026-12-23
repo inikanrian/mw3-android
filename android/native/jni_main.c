@@ -52,7 +52,10 @@ static void on_signal(int sig, siginfo_t *si, void *uc) {
       TM_ERR("host pc=%p lr=%p x0=%p x1=%p x2=%p x3=%p",
         (void*)u->uc_mcontext.pc,(void*)u->uc_mcontext.regs[30],
         (void*)u->uc_mcontext.regs[0],(void*)u->uc_mcontext.regs[1],
-        (void*)u->uc_mcontext.regs[2],(void*)u->uc_mcontext.regs[3]); }
+        (void*)u->uc_mcontext.regs[2],(void*)u->uc_mcontext.regs[3]);
+      Dl_info di; 
+      if (dladdr((void*)u->uc_mcontext.pc,&di)) TM_ERR("pc in %s+%p sym=%s",di.dli_fname,(void*)((char*)u->uc_mcontext.pc-(char*)di.dli_fbase),di.dli_sname?di.dli_sname:"?");
+      if (dladdr((void*)u->uc_mcontext.regs[30],&di)) TM_ERR("lr in %s+%p sym=%s",di.dli_fname,(void*)((char*)u->uc_mcontext.regs[30]-(char*)di.dli_fbase),di.dli_sname?di.dli_sname:"?"); }
 #endif
     uintptr_t a = (uintptr_t)si->si_addr, b = (uintptr_t)g_mem_base;
     char msg[256];
