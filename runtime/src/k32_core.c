@@ -37,7 +37,7 @@ int tm_tls_set(uint32_t i, uint32_t v);
 
 /* ------------------------------------------------------------ process/module */
 static uint32_t g_cmdline_a, g_cmdline_w;
-static const char *g_cmdline = "\"C:\\MW3\\iw5sp.exe\"";
+static const char *g_cmdline = "\"C:\\MW3\\iw5sp.exe\" +set mis_cheat 1";
 const char *g_win_game_dir = "C:\\MW3";
 
 static void ensure_cmdline(void) {
