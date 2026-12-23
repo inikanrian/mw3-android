@@ -316,7 +316,7 @@ static void shim__memicmp(void) {
 }
 
 /* ---------------------------------------------------------------- strings / ctype */
-static void shim_strlen(void)  { RETC((uint32_t)strlen(ARGS(0))); }
+static void shim_strlen(void)  { uint32_t v=ARG(0); if (v<0x10000u) { TM_ERR("strlen bad va=%08X esp=%08X ret=%08X a1=%08X a2=%08X",v,g_esp,rd32(g_esp),ARG(1),ARG(2)); RETC(0); } RETC((uint32_t)strlen(ARGS(0))); }
 static void shim_strnlen(void) { RETC((uint32_t)strnlen(ARGS(0), ARG(1))); }
 static void shim_strcmp(void)  { RETC((uint32_t)strcmp(ARGS(0), ARGS(1))); }
 static void shim_strncmp(void) { RETC((uint32_t)strncmp(ARGS(0), ARGS(1), ARG(2))); }
