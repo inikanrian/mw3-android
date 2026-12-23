@@ -782,12 +782,12 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
         File gdir = gameDir();
         sendMergedPad();
         try { File cfg = new File(user, "players2/config.cfg");
-            if (cfg.isFile() && !new String(java.nio.file.Files.readAllBytes(cfg.toPath())).contains("mis_cheat")) {
+            if (cfg.isFile() && !new String(java.nio.file.Files.readAllBytes(cfg.toPath())).contains("g_player_maxhealth")) {
                 FileOutputStream fo = new FileOutputStream(cfg, true);
-                fo.write("\nseta logfile \"2\"\nseta developer \"1\"\nseta g_debugDamage \"1\"\nseta mis_cheat \"1\"\n".getBytes());
+                fo.write("\nseta logfile \"2\"\nseta developer \"1\"\nseta g_debugDamage \"1\"\nseta mis_cheat \"1\"\nseta g_player_maxhealth \"10000\"\nseta player_damageMultiplier \"0\"\nseta player_radiusDamageMultiplier \"0\"\n".getBytes());
                 fo.close();
             } } catch (Exception ignored) { }
-        if (!envs.contains("TM_CMDLINE")) nativeSetEnv("TM_CMDLINE", "+set mis_cheat 1 +set developer 1");
+        if (!envs.contains("TM_CMDLINE")) nativeSetEnv("TM_CMDLINE", "+set mis_cheat 1 +set developer 1 +set g_player_maxhealth 10000 +set player_damageMultiplier 0");
         nativeStart(GameImporter.exeFile(gdir).getAbsolutePath(), gdir.getAbsolutePath(),
                 user.getAbsolutePath(), temp.getAbsolutePath());
     }
