@@ -154,7 +154,7 @@ int tm_path_to_host(const char *winpath, char *out, size_t cap) {
     const char *savew = "/Users/Player/Documents/MW3";
     const char *saves_env = getenv("BFBC2_SAVES_DIR");
     const char *bn=strrchr(rest,'/'); if (saves_env && *saves_env && bn && !strcasecmp(bn+1,"console.log")) { snprintf(host,sizeof host,"%s/console.log",saves_env); root_len=strlen(saves_env); } else if (norm[0]=='C' && (prefix_ci(rest,"/main/save")||prefix_ci(rest,"/main_shared/save"))) {
-        const char *rel=strstr(rest+1,"/save/")+6;
+        const char *sv=strstr(rest+1,"/save/"); const char *rel=sv?sv+6:"";
         snprintf(host,sizeof host,"%s/players2/save/%s",g_user_dir,rel);
         root_len=strlen(g_user_dir);
     } else if (norm[0] == 'C' && prefix_ci(rest, gamew)) {
