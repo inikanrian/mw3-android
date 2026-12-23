@@ -1107,7 +1107,7 @@ raf.close(); } catch(Exception ignored) {}
         if (lx>on || ((padKeys&(1<<17))!=0 && lx>off))  want|=1<<17;
         int[] stick={'W','S','A','D'};
         for(int i=0;i<18;i++){ boolean w=(want>>i&1)!=0, o=(padKeys>>i&1)!=0;
-            if(w!=o){ nativeKey(i<14?map[i][1]:stick[i-14],w); if(i==0) nativeKey(0x0D,w); if(i==1) nativeKey(0x1B,w); } }
+            if(w!=o){ nativeKey(i<14?map[i][1]:stick[i-14],w); if(i==0) nativeKey(0x0D,w); } }
         padKeys=want;
         int mb=(rt>0?1:0)|(lt>0?2:0);
         padMouse=mb; nativeMouse(0.5f,0.5f,mb,0);
