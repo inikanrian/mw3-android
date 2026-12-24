@@ -18,6 +18,7 @@ public class TouchPad extends View {
     public interface Listener {
         void onPad(int buttons, int lt, int rt, int lx, int ly, int rx, int ry);
         void onTap(float nx, float ny);
+        default void onExit() {}
     }
 
     static final int DUP = 0x0001, DDOWN = 0x0002, DLEFT = 0x0004, DRIGHT = 0x0008,
@@ -64,7 +65,7 @@ public class TouchPad extends View {
     }
 
     private final Listener listener;
-    private final SharedPreferences prefs; private final boolean invert,aimFire,vibrate,edit; private final float btnSize,btnAlpha,deadzone; private Btn dragBtn; private int dragId=-1;
+    private final SharedPreferences prefs; private boolean invert,aimFire,vibrate,edit; private float btnSize,btnAlpha,deadzone; private int page=0; private Btn dragBtn; private int dragId=-1;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private int stickPointer = -1, camPointer = -1, pendingPointer = -1, fireAimPointer = -1;
@@ -110,6 +111,7 @@ public class TouchPad extends View {
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN: {
                 float x = e.getX(idx), y = e.getY(idx);
+                if(tapPanel(x,y)) break;
                 Btn b = hit(x, y);
                 if(edit){ if(b!=null){dragBtn=b;dragId=id;} break; }
                 if (b != null && b.pointer < 0) {
@@ -250,5 +252,51 @@ public class TouchPad extends View {
             ring.setColor(Color.argb(65, 255, 255, 255)); c.drawCircle(cx, cy, r, ring);
             fill.setColor(Color.argb(55, 255, 255, 255)); c.drawCircle(cx, cy, r * 0.35f, fill);
         }
+        drawPanel(c);
     }
+
+    private int[] rows(){ if(page==1) return new int[]{-3,-4,-5,-1};
+      if(page==2) return new int[]{6,7,8,9,10,11,12,13,14,15,16,18,-1};
+      if(page==3) return new int[]{1,2,3,4,5,17,-1};
+      return new int[]{0,19,-2,-1}; }
+    private String rowText(int r){ if(r==-1) return page==1?"Tutup":"< Kembali";
+      if(r==-2) return "Exit"; if(r==-3) return "Kontrol >"; if(r==-4) return "Grafik >"; if(r==-5) return "Sistem >";
+      String[] vals=Launcher.SETTING_VALS[r].split("\\|"); String[] labs=S.list(Launcher.SETTING_VAL_LABELS[r]);
+      String cur=Launcher.get(prefs,Launcher.SETTING_KEYS[r]); int i=0;
+      for(int k=0;k<vals.length;k++) if(vals[k].equals(cur)) i=k;
+      return S.t(Launcher.SETTING_LABELS[r])+": "+labs[Math.min(i,labs.length-1)]; }
+    private void reloadLive(){ invert="1".equals(Launcher.get(prefs,"invert_look"));
+      aimFire="1".equals(Launcher.get(prefs,"aim_fire")); vibrate="1".equals(Launcher.get(prefs,"vibrate"));
+      edit="1".equals(Launcher.get(prefs,"edit_layout"));
+      btnSize=Float.parseFloat(Launcher.get(prefs,"btn_size")); btnAlpha=Float.parseFloat(Launcher.get(prefs,"btn_alpha"));
+      deadzone=Float.parseFloat(Launcher.get(prefs,"deadzone"));
+      for(Btn b:btns) b.r=b.fr*getHeight()*btnSize; }
+    private boolean tapPanel(float x,float y){ float h=getHeight(),w=getWidth();
+      float gx=w/2f,gy=h*0.08f,gr=h*0.05f;
+      if((x-gx)*(x-gx)+(y-gy)*(y-gy)<=gr*gr){ page=page==0?1:0; reset(); return true; }
+      if(page==0) return false;
+      int[] rs=rows(); float rh=Math.min(h*0.085f,h*0.86f/rs.length),pw=w*0.54f,px=(w-pw)/2f,py=(h-rh*rs.length)/2f;
+      if(x<px||x>px+pw||y<py||y>py+rh*rs.length) return true;
+      int r=rs[(int)((y-py)/rh)];
+      if(r==-1) page=page==1?0:1; else if(r==-2) listener.onExit();
+      else if(r==-3) page=2; else if(r==-4) page=3; else if(r==-5) page=4;
+      else { String key=Launcher.SETTING_KEYS[r]; String[] vals=Launcher.SETTING_VALS[r].split("\\|");
+        String cur=Launcher.get(prefs,key); int i=0;
+        for(int k=0;k<vals.length;k++) if(vals[k].equals(cur)) i=k;
+        prefs.edit().putString(key,vals[(i+1)%vals.length]).apply(); reloadLive(); }
+      invalidate(); return true; }
+    private void drawPanel(Canvas c){ float h=getHeight(),w=getWidth();
+      fill.setColor(Color.argb(150,10,14,20)); c.drawCircle(w/2f,h*0.08f,h*0.05f,fill);
+      ring.setColor(Color.argb(200,255,255,255)); c.drawCircle(w/2f,h*0.08f,h*0.05f,ring);
+      text.setColor(Color.WHITE); text.setTextSize(h*0.04f);
+      c.drawText("\u2699",w/2f,h*0.08f+text.getTextSize()*0.36f,text);
+      if(page==0) return;
+      fill.setColor(Color.argb(185,0,0,0)); c.drawRect(0,0,w,h,fill);
+      int[] rs=rows(); float rh=Math.min(h*0.085f,h*0.86f/rs.length),pw=w*0.54f,px=(w-pw)/2f,py=(h-rh*rs.length)/2f;
+      for(int i=0;i<rs.length;i++){ fill.setColor(Color.argb(230,16,24,34));
+        c.drawRoundRect(px,py+i*rh+3,px+pw,py+(i+1)*rh-3,rh*0.35f,rh*0.35f,fill);
+        ring.setColor(Color.argb(160,120,180,220));
+        c.drawRoundRect(px,py+i*rh+3,px+pw,py+(i+1)*rh-3,rh*0.35f,rh*0.35f,ring);
+        text.setColor(rs[i]==-2?Color.rgb(255,110,100):Color.WHITE); text.setTextSize(rh*0.42f);
+        c.drawText(rowText(rs[i]),w/2f,py+i*rh+rh*0.64f,text); } }
 }

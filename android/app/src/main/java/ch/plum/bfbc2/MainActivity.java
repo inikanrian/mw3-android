@@ -195,6 +195,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
                 nativeMouse(gx, gy, 0, 0);
                 ui.postDelayed(touchPress, 90);
             }
+            @Override public void onExit() { finishAndRemoveTask(); android.os.Process.killProcess(android.os.Process.myPid()); }
         });
         touchPad.setVisibility(View.GONE);
         frame.addView(touchPad, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
@@ -1092,7 +1093,7 @@ raf.close(); } catch(Exception ignored) {}
     }
 
     private int padKeys, padMouse; private float lookSens=-1f;
-    float lookSens(){ if(lookSens<0){ try{lookSens=Float.parseFloat(Launcher.get(prefs,"look_sens"));}catch(Exception e){lookSens=0.8f;} } return lookSens; }
+    float lookSens(){ try{return Float.parseFloat(Launcher.get(prefs,"look_sens"));}catch(Exception e){return 0.8f;} }
     void padToKeys(int b,int lt,int rt,int lx,int ly,int rx,int ry){
         int[][] map={{0x1000,0x20},{0x2000,0x11},{0x4000,'R'},{0x8000,'2'},
         {0x0100,'G'},{0x0200,'F'},{0x0010,0x1B},{0x0020,0x09},{0x0040,0x10},{0x0080,'V'},
