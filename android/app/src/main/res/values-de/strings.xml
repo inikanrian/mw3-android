@@ -49,6 +49,8 @@
     <string name="set_gyro_invert">"Gyro Y-Achse invertieren"</string>
     <string name="set_gyro_invert_vals">"Aus|An"</string>
     <string name="set_touch">"Touch-Steuerung"</string>
+    <string name="set_look_sens">"Blick-Empfindlichkeit"</string>
+    <string name="set_look_sens_vals">"0,3x|0,5x|0,8x (Standard)|1,0x|1,5x|2,0x"</string>
     <string name="set_touch_vals">"Automatisch (ohne Controller)|Immer an|Aus"</string>
     <string name="set_log">"Protokoll beim Start"</string>
     <string name="set_log_vals">"Aus|Anzeigen"</string>

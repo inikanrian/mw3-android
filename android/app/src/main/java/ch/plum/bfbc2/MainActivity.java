@@ -1091,7 +1091,8 @@ raf.close(); } catch(Exception ignored) {}
         return super.dispatchGenericMotionEvent(e);
     }
 
-    private int padKeys, padMouse;
+    private int padKeys, padMouse; private float lookSens=-1f;
+    float lookSens(){ if(lookSens<0){ try{lookSens=Float.parseFloat(Launcher.get(prefs,"look_sens"));}catch(Exception e){lookSens=0.8f;} } return lookSens; }
     void padToKeys(int b,int lt,int rt,int lx,int ly,int rx,int ry){
         int[][] map={{0x1000,0x20},{0x2000,0x11},{0x4000,'R'},{0x8000,'2'},
         {0x0100,'G'},{0x0200,'F'},{0x0010,0x1B},{0x0020,0x09},{0x0040,0x10},{0x0080,'V'},
@@ -1108,7 +1109,7 @@ raf.close(); } catch(Exception ignored) {}
         int[] stick={'W','S','A','D'};
         for(int i=0;i<18;i++){ boolean w=(want>>i&1)!=0, o=(padKeys>>i&1)!=0;
             if(w!=o){ nativeKey(i<14?map[i][1]:stick[i-14],w); if(i==0) nativeKey(0x0D,w); } }
-        padKeys=want; if(rx!=0||ry!=0) nativeMouseDelta(rx/1800,-ry/1800);
+        padKeys=want; if(rx!=0||ry!=0) nativeMouseDelta((int)(rx*lookSens()/1800),(int)(-ry*lookSens()/1800));
         int mb=(rt>0?1:0)|(lt>0?2:0);
         if(mb!=padMouse){ padMouse=mb; nativeMouse(0.5f,0.5f,mb,0); }
         

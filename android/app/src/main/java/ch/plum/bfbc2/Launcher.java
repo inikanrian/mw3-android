@@ -262,11 +262,11 @@ final class Launcher {
     }
 
     static final String[] SETTING_KEYS = {
-            "lang", "res", "aspect", "preset", "fps", "driver", "gyro", "gyro_sens", "gyro_invert", "touch", "log"
+            "lang", "res", "aspect", "preset", "fps", "driver", "gyro", "gyro_sens", "gyro_invert", "touch", "look_sens", "log"
     };
     static final int[] SETTING_LABELS = {
             R.string.set_lang, R.string.set_res, R.string.set_aspect, R.string.set_preset, R.string.set_fps, R.string.set_driver,
-            R.string.set_gyro, R.string.set_gyro_sens, R.string.set_gyro_invert, R.string.set_touch, R.string.set_log
+            R.string.set_gyro, R.string.set_gyro_sens, R.string.set_gyro_invert, R.string.set_touch, R.string.set_look_sens, R.string.set_log
     };
     static final String[] SETTING_VALS = {
             "English|German",
@@ -279,16 +279,18 @@ final class Launcher {
             "0.5|1.0|1.5|2.0",
             "0|1",
             "auto|on|off",
+            "0.3|0.5|0.8|1.0|1.5|2.0",
             "0|1",
     };
     static final int[] SETTING_VAL_LABELS = {
             R.string.set_lang_vals, R.string.set_res_vals, R.string.set_aspect_vals, R.string.set_preset_vals, R.string.set_fps_vals,
             R.string.set_driver_vals, R.string.set_gyro_vals, R.string.set_gyro_sens_vals,
-            R.string.set_gyro_invert_vals, R.string.set_touch_vals, R.string.set_log_vals
+            R.string.set_gyro_invert_vals, R.string.set_touch_vals, R.string.set_look_sens_vals, R.string.set_log_vals
     };
 
     static String get(SharedPreferences p, String key) {
         if (key.equals("lang") && !p.contains("lang")) return S.defaultLang();
+        if (key.equals("look_sens") && !p.contains("look_sens")) return "0.8";
         if (key.equals("gyro_sens") && !p.contains("gyro_sens")) return "1.0";
         for (int i = 0; i < SETTING_KEYS.length; i++)
             if (SETTING_KEYS[i].equals(key)) return p.getString(key, SETTING_VALS[i].split("\\|")[0]);
