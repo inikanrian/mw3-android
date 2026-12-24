@@ -787,7 +787,7 @@ public class MainActivity extends Activity implements SurfaceHolder.Callback, Se
                 fo.write("\nseta logfile \"2\"\nseta developer \"1\"\nseta g_debugDamage \"1\"\nseta mis_cheat \"1\"\nseta g_player_maxhealth \"10000\"\nseta player_damageMultiplier \"0\"\nseta player_radiusDamageMultiplier \"0\"\n".getBytes());
                 fo.close();
             } } catch (Exception ignored) { }
-        if (!envs.contains("TM_CMDLINE")) nativeSetEnv("TM_CMDLINE", "+set mis_cheat 1 +set developer 1 +set g_player_maxhealth 10000 +set player_damageMultiplier 0 +set sm_enable 0 +set ragdoll_max_simulating 0 +set r_lodScaleRigid 5 +set r_distortion 0 +set r_picmip 3 +set fx_marks 0 +set r_glow 0 +set r_specularMap 0 +set r_texFilterAnisoMax 1 +set sm_sunEnable 0 +set com_maxfps 20");
+        if (!envs.contains("TM_CMDLINE")) nativeSetEnv("TM_CMDLINE", "+set mis_cheat 1 +set developer 1 +set g_player_maxhealth 10000 +set player_damageMultiplier 0 +set sm_enable 0 +set ragdoll_max_simulating 0 +set r_lodScaleRigid 5 +set r_distortion 0 +set r_picmip 3 +set fx_marks 0 +set r_glow 0 +set r_specularMap 0 +set r_texFilterAnisoMax 1 +set sm_sunEnable 0 +set com_maxfps 20 +set sensitivity 2");
         try { java.io.RandomAccessFile raf=new java.io.RandomAccessFile(GameImporter.exeFile(gdir),"rw");
 long[][] ps={{0x7cb9f,0xee},{0x1c1739,0xee},{0x1c176d,0xee},{0x1c17a1,0xee}};
 for(long[] q:ps){raf.seek(q[0]); if(raf.read()==0xe8){raf.seek(q[0]); raf.write((int)q[1]);}}
