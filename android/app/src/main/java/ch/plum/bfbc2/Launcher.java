@@ -291,7 +291,7 @@ final class Launcher {
 
     static String get(SharedPreferences p, String key) {
         if (key.equals("lang") && !p.contains("lang")) return S.defaultLang();
-        for(String[] d:{{"btn_size","1.0"},{"btn_alpha","1.0"},{"deadzone","0.12"},{"fov","75"}}) if(key.equals(d[0])&&!p.contains(d[0])) return d[1];
+        for(String[] d:new String[][]{{"btn_size","1.0"},{"btn_alpha","1.0"},{"deadzone","0.12"},{"fov","75"}}) if(key.equals(d[0])&&!p.contains(d[0])) return d[1];
         if (key.equals("look_sens") && !p.contains("look_sens")) return "0.8";
         if (key.equals("gyro_sens") && !p.contains("gyro_sens")) return "1.0";
         for (int i = 0; i < SETTING_KEYS.length; i++)
