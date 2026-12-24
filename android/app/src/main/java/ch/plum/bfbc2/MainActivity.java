@@ -1100,7 +1100,7 @@ raf.close(); } catch(Exception ignored) {}
         /* Hysteresis on the stick: engage at ~24% deflection, release at ~12%, so a finger held
          * near the threshold cannot chatter key down/up every touch sample and overflow the
          * game's client command buffer. */
-        final int on=4500, off=2500;
+        final int on=99999, off=99999;
         if (ly>on || ((padKeys&(1<<14))!=0 && ly>off))  want|=1<<14;
         if (ly<-on || ((padKeys&(1<<15))!=0 && ly<-off)) want|=1<<15;
         if (lx<-on || ((padKeys&(1<<16))!=0 && lx<-off)) want|=1<<16;
@@ -1111,6 +1111,6 @@ raf.close(); } catch(Exception ignored) {}
         padKeys=want;
         int mb=(rt>0?1:0)|(lt>0?2:0);
         if(mb!=padMouse){ padMouse=mb; nativeMouse(0.5f,0.5f,mb,0); }
-        if(rx!=0||ry!=0) nativeMouseDelta(rx/1800,-ry/1800);
+        
     }
 }
