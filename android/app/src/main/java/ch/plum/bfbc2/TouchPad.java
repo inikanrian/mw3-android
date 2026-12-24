@@ -1,6 +1,7 @@
 package ch.plum.bfbc2;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
@@ -63,6 +64,7 @@ public class TouchPad extends View {
     }
 
     private final Listener listener;
+    private final SharedPreferences prefs; private final boolean invert,aimFire,vibrate,edit; private final float btnSize,btnAlpha,deadzone; private Btn dragBtn; private int dragId=-1;
     private final Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG), ring = new Paint(Paint.ANTI_ALIAS_FLAG), text = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private int stickPointer = -1, camPointer = -1, pendingPointer = -1, fireAimPointer = -1;
@@ -73,6 +75,11 @@ public class TouchPad extends View {
     public TouchPad(Context c, Listener l) {
         super(c);
         listener = l;
+        prefs=c.getSharedPreferences("launcher",Context.MODE_PRIVATE);
+        invert="1".equals(Launcher.get(prefs,"invert_look")); aimFire="1".equals(Launcher.get(prefs,"aim_fire"));
+        vibrate="1".equals(Launcher.get(prefs,"vibrate")); edit="1".equals(Launcher.get(prefs,"edit_layout"));
+        btnSize=Float.parseFloat(Launcher.get(prefs,"btn_size")); btnAlpha=Float.parseFloat(Launcher.get(prefs,"btn_alpha"));
+        deadzone=Float.parseFloat(Launcher.get(prefs,"deadzone"));
         ring.setStyle(Paint.Style.STROKE);
         text.setTextAlign(Paint.Align.CENTER);
         text.setTypeface(Typeface.create(Typeface.DEFAULT_BOLD, Typeface.BOLD));
@@ -85,7 +92,7 @@ public class TouchPad extends View {
     private boolean inStickZone(float x, float y) { return x < getWidth() * 0.42f && y > getHeight() * 0.42f; }
 
     @Override protected void onSizeChanged(int w, int h, int ow, int oh) {
-        for (Btn b : btns) { b.r = b.fr * h; b.cx = b.right ? w - b.fx * h : b.fx * h; b.cy = b.fy * h; }
+        for (Btn b : btns) { b.r=b.fr*h*btnSize; b.cx=b.right?w-b.fx*h:b.fx*h; b.cy=b.fy*h; float px=prefs.getFloat("btn_"+b.bit+"_x",-1),py=prefs.getFloat("btn_"+b.bit+"_y",-1); if(px>=0){b.cx=px*w;b.cy=py*h;} }
         ring.setStrokeWidth(Math.max(2f, h * 0.004f));
     }
 
@@ -104,12 +111,13 @@ public class TouchPad extends View {
             case MotionEvent.ACTION_POINTER_DOWN: {
                 float x = e.getX(idx), y = e.getY(idx);
                 Btn b = hit(x, y);
+                if(edit){ if(b!=null){dragBtn=b;dragId=id;} break; }
                 if (b != null && b.pointer < 0) {
                     b.pointer = id;
                     if ((b.bit == RT || b.bit == LT) && camPointer < 0 && fireAimPointer < 0) {
                         fireAimPointer = id; fireAimX = x; fireAimY = y; fireAimLast = e.getEventTime();
                     }
-                    performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+                    performHapticFeedback(vibrate&&b.bit==RT?HapticFeedbackConstants.LONG_PRESS:HapticFeedbackConstants.VIRTUAL_KEY);
                 } else if (b == null) {
                     if (pendingPointer < 0) {
                         pendingPointer = id; pendingX0 = x; pendingY0 = y; pendingDownAt = e.getEventTime();
@@ -122,6 +130,7 @@ public class TouchPad extends View {
                 break;
             }
             case MotionEvent.ACTION_MOVE: {
+                if(edit){ for(int i=0;i<e.getPointerCount();i++) if(e.getPointerId(i)==dragId&&dragBtn!=null){dragBtn.cx=e.getX(i);dragBtn.cy=e.getY(i);} break; }
                 float slop = tapSlop();
                 for (int i = 0; i < e.getPointerCount(); i++) {
                     int pid = e.getPointerId(i);
@@ -156,6 +165,7 @@ public class TouchPad extends View {
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_POINTER_UP:
             case MotionEvent.ACTION_CANCEL:
+                if(edit){ if(dragBtn!=null&&id==dragId){prefs.edit().putFloat("btn_"+dragBtn.bit+"_x",dragBtn.cx/getWidth()).putFloat("btn_"+dragBtn.bit+"_y",dragBtn.cy/getHeight()).apply();dragBtn=null;dragId=-1;} break; }
                 if (act == MotionEvent.ACTION_CANCEL) { reset(); break; }
                 if (id == pendingPointer) {
                     pendingPointer = -1;
@@ -190,14 +200,15 @@ public class TouchPad extends View {
             if (b.pointer < 0) continue;
             if (b.bit == LT) lt = 255; else if (b.bit == RT) rt = 255; else buttons |= b.bit;
         }
+        if(aimFire&&rt>0) lt=255;
         if (stickPointer >= 0) {
             float r = stickRadius(), dx = (stickX - stickX0) / r, dy = (stickY - stickY0) / r;
             float len = (float) Math.hypot(dx, dy);
-            if (len > 1f) { dx /= len; dy /= len; }
+            if(len<deadzone){dx=dy=0;} else { float s=(Math.min(len,1f)-deadzone)/(1f-deadzone)/len; dx*=s; dy*=s; }
             lx = clamp(dx * 32767f); ly = clamp(-dy * 32767f);
         }
         if (camPointer >= 0 || fireAimPointer >= 0) {
-            rx = clamp(camDx / 0.55f * 32767f); ry = clamp(-camDy / 0.55f * 32767f);
+            rx=clamp(camDx/0.55f*32767f); ry=clamp((invert?camDy:-camDy)/0.55f*32767f);
         }
         if (buttons != lastButtons || lt != lastLt || rt != lastRt || lx != lastLx || ly != lastLy || rx != lastRx || ry != lastRy) {
             lastButtons = buttons; lastLt = lt; lastRt = rt; lastLx = lx; lastLy = ly; lastRx = rx; lastRy = ry;
@@ -219,9 +230,9 @@ public class TouchPad extends View {
         float h = getHeight();
         for (Btn b : btns) {
             boolean on = b.pointer >= 0;
-            fill.setColor(on ? Color.argb(175, Color.red(b.color), Color.green(b.color), Color.blue(b.color)) : Color.argb(56, 20, 24, 30));
+            fill.setColor(on ? Color.argb((int)(175*btnAlpha), Color.red(b.color), Color.green(b.color), Color.blue(b.color)) : Color.argb((int)(56*btnAlpha),20,24,30));
             c.drawCircle(b.cx, b.cy, b.r, fill);
-            ring.setColor(Color.argb(on ? 245 : 155, Color.red(b.color), Color.green(b.color), Color.blue(b.color)));
+            ring.setColor(Color.argb((int)((on?245:155)*btnAlpha), Color.red(b.color), Color.green(b.color), Color.blue(b.color)));
             c.drawCircle(b.cx, b.cy, b.r, ring);
             text.setColor(on ? Color.WHITE : Color.argb(0xEE, 0xFF, 0xFF, 0xFF));
             text.setTextSize(h * (b.label.length() > 2 ? 0.022f : 0.038f));

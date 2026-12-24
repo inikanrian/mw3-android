@@ -262,11 +262,11 @@ final class Launcher {
     }
 
     static final String[] SETTING_KEYS = {
-            "lang", "res", "aspect", "preset", "fps", "driver", "gyro", "gyro_sens", "gyro_invert", "touch", "look_sens", "log"
+            "lang", "res", "aspect", "preset", "fps", "driver", "gyro", "gyro_sens", "gyro_invert", "touch", "look_sens", "invert_look", "aim_fire", "btn_size", "btn_alpha", "deadzone", "vibrate", "fov", "edit_layout", "log"
     };
     static final int[] SETTING_LABELS = {
             R.string.set_lang, R.string.set_res, R.string.set_aspect, R.string.set_preset, R.string.set_fps, R.string.set_driver,
-            R.string.set_gyro, R.string.set_gyro_sens, R.string.set_gyro_invert, R.string.set_touch, R.string.set_look_sens, R.string.set_log
+            R.string.set_gyro, R.string.set_gyro_sens, R.string.set_gyro_invert, R.string.set_touch, R.string.set_look_sens, R.string.set_invert_look, R.string.set_aim_fire, R.string.set_btn_size, R.string.set_btn_alpha, R.string.set_deadzone, R.string.set_vibrate, R.string.set_fov, R.string.set_edit_layout, R.string.set_log
     };
     static final String[] SETTING_VALS = {
             "English|German",
@@ -280,16 +280,18 @@ final class Launcher {
             "0|1",
             "auto|on|off",
             "0.3|0.5|0.8|1.0|1.5|2.0",
+            "0|1", "0|1", "0.8|1.0|1.2|1.4", "0.4|0.7|1.0", "0.05|0.12|0.2|0.3", "0|1", "65|75|80|90|100", "0|1",
             "0|1",
     };
     static final int[] SETTING_VAL_LABELS = {
             R.string.set_lang_vals, R.string.set_res_vals, R.string.set_aspect_vals, R.string.set_preset_vals, R.string.set_fps_vals,
             R.string.set_driver_vals, R.string.set_gyro_vals, R.string.set_gyro_sens_vals,
-            R.string.set_gyro_invert_vals, R.string.set_touch_vals, R.string.set_look_sens_vals, R.string.set_log_vals
+            R.string.set_gyro_invert_vals, R.string.set_touch_vals, R.string.set_look_sens_vals, R.string.set_gyro_invert_vals, R.string.set_gyro_invert_vals, R.string.set_btn_size_vals, R.string.set_btn_alpha_vals, R.string.set_deadzone_vals, R.string.set_gyro_invert_vals, R.string.set_fov_vals, R.string.set_gyro_invert_vals, R.string.set_log_vals
     };
 
     static String get(SharedPreferences p, String key) {
         if (key.equals("lang") && !p.contains("lang")) return S.defaultLang();
+        for(String[] d:{{"btn_size","1.0"},{"btn_alpha","1.0"},{"deadzone","0.12"},{"fov","75"}}) if(key.equals(d[0])&&!p.contains(d[0])) return d[1];
         if (key.equals("look_sens") && !p.contains("look_sens")) return "0.8";
         if (key.equals("gyro_sens") && !p.contains("gyro_sens")) return "1.0";
         for (int i = 0; i < SETTING_KEYS.length; i++)
